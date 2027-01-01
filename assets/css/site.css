@@ -27,6 +27,11 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
 .skip:focus{top:1rem}
 .btn{display:inline-flex;align-items:center;gap:.6rem;min-height:3rem;padding:.6rem 1.35rem .35rem;background:var(--ink);color:var(--lime);border-radius:1.5rem 1.5rem .35rem .35rem;font:600 1.05rem/1.3 var(--sign-font);text-decoration:none;transition:transform .2s}
 .btn:hover{transform:translateY(-3px)}
+.amazon{display:inline-flex;align-items:center;gap:.85rem;min-height:3.6rem;padding:.5rem 1.35rem .45rem 1.1rem;background:#131A22;color:#fff;border:2px solid var(--lime);border-radius:.55rem;box-shadow:0 1.1rem 1.6rem -.8rem rgb(0 0 0/.6);white-space:nowrap;text-decoration:none;text-align:left;transition:transform .2s;position:relative}
+.amazon:hover{transform:translateY(-3px)}
+.amazon svg{width:1.75rem;flex:none}
+.amazon small{display:block;font:600 .9rem/1.25 var(--sign-font)}
+.amazon b{display:block;width:max-content;padding:0 .1rem .58rem 0;font:700 1.6rem/.95 var(--sign-font);letter-spacing:-.02em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 12' fill='none' stroke='%23FF9900' stroke-width='3.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 2.5C24 11.6 60 12 82 4.6M74 2.2l11 .7-3.6 7.2'/%3E%3C/svg%3E") no-repeat 0 100%/100% .7rem}
 .gloss{font-size:.98rem;line-height:1.55;color:var(--mute)}
 
 /* Navigation */
@@ -63,19 +68,20 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
 .book{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:center;gap:clamp(1.5rem,7vw,8rem)}
 .book>*{grid-row:1}
 .flip .cover{grid-column:2}.flip .stone{grid-column:1}
-.cover{width:min(23rem,62svh*.66,38vw);perspective:1400px}
+.cover{width:min(23rem,58svh*.66,38vw);perspective:1400px;display:grid;grid-template-columns:100%;justify-items:center}
+.cover .amazon{margin-top:2.1rem}
 .cover img{width:100%;border-radius:2px 5px 5px 2px;transform:rotateY(var(--turn,14deg)) rotateZ(-1.5deg);box-shadow:-1px 0 0 #0003,10px 3px 0 -1px #EFEBDD,11px 4px 0 -1px #B9B4A2,0 2.6rem 3.4rem -1.2rem rgb(0 0 0/.6);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .flip .cover img{--turn:-12deg;box-shadow:1px 0 0 #0003,-10px 3px 0 -1px #EFEBDD,-11px 4px 0 -1px #B9B4A2,0 2.6rem 3.4rem -1.2rem rgb(0 0 0/.6)}
 .cover:hover img{transform:none}
-.stone{width:min(27rem,100%);background:var(--lime);color:var(--ink);text-align:center;border-radius:50% 50% .4rem .4rem/11rem 11rem .4rem .4rem;overflow:hidden;box-shadow:0 2.4rem 3rem -1.6rem rgb(0 0 0/.6)}
-.stone header{background:var(--yellow);padding:1.5rem 1.4rem .9rem}
-.stone .km{display:block;font:800 5.25rem/1 var(--sign-font)}
-.stone h2{font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.35}
-.stone>*:not(header){margin-inline:1.6rem}
-.facts{padding-top:1.1rem;font:600 1rem/1.45 var(--sign-font)}
-.stone blockquote{margin-top:.9rem;font-size:1.2rem;line-height:1.75}
+.stone{width:min(21.5rem,100%);background:var(--lime);color:var(--ink);text-align:center;border-radius:50% 50% .4rem .4rem/8.5rem 8.5rem .4rem .4rem;overflow:hidden;box-shadow:0 2.4rem 3rem -1.6rem rgb(0 0 0/.6)}
+.stone header{background:var(--yellow);padding:1.3rem 1.2rem .5rem}
+.stone .km{display:block;font:800 3.5rem/1 var(--sign-font)}
+.stone h2{font-size:clamp(1.6rem,2.3vw,1.95rem);line-height:1.35}
+.stone>*:not(header){margin-inline:1.3rem}
+.facts{padding-top:.9rem;font:600 1rem/1.45 var(--sign-font)}
+.stone blockquote{margin-top:.65rem;font-size:1.12rem;line-height:1.7}
 .stone .gloss{margin-top:.45rem}
-.more{display:inline-block;margin-block:1rem 1.5rem;padding:.35rem 0;font:600 1rem/1.3 var(--sign-font);text-underline-offset:.3em;text-decoration-thickness:2px}
+.more{display:inline-block;margin-block:.75rem 1.1rem;padding:.35rem 0;font:600 1rem/1.3 var(--sign-font);text-underline-offset:.3em;text-decoration-thickness:2px}
 
 /* Rides */
 .rides{position:relative;background:var(--asphalt);color:var(--lime);padding:clamp(4rem,9vw,8rem) var(--pad) 0}
@@ -162,6 +168,7 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
 .about>div>p{max-width:36rem}
 .links{display:flex;flex-wrap:wrap;gap:.5rem 1.75rem;margin-top:1.8rem;font:600 1.1rem/1.4 var(--sign-font)}
 .links a{display:inline-block;padding:.4rem 0;text-underline-offset:.3em;text-decoration-color:var(--yellow);text-decoration-thickness:4px}
+.about .amazon{margin-top:1.6rem}
 .foot{background:var(--asphalt);color:var(--lime);padding:clamp(3.5rem,8vw,6rem) var(--pad) 2.5rem}
 .foot .begin{font:800 clamp(2rem,6.6vw,5.5rem)/1.3 var(--sign-font);color:var(--yellow)}
 .foot .sig{margin-top:1.75rem;font-size:1.35rem;line-height:1.7}
@@ -239,11 +246,12 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
   .hero-quote{font-size:min(4.25vw,1.3rem)}
   .book{grid-template-columns:minmax(0,1fr);gap:0;align-content:center}
   .book .cover,.book .stone{grid-column:1;grid-row:auto}
-  .cover{width:min(46vw,27svh);margin-bottom:-1.4rem;position:relative;z-index:1}
-  .stone{width:min(25rem,100%);border-radius:50% 50% .4rem .4rem/7.5rem 7.5rem .4rem .4rem}
-  .stone header{padding:2.3rem 1rem .5rem}
-  .stone .km{font-size:3.3rem}.stone h2{font-size:1.8rem}
-  .stone>*:not(header){margin-inline:1.25rem}
+  .cover{width:min(46vw,27svh);margin-bottom:1.1rem}
+  .cover .amazon{margin-top:1.3rem}
+  .stone{width:min(19.5rem,100%);border-radius:50% 50% .4rem .4rem/6rem 6rem .4rem .4rem}
+  .stone header{padding:.9rem 1rem .3rem}
+  .stone .km{font-size:2.6rem}.stone h2{font-size:1.6rem}
+  .stone>*:not(header){margin-inline:1.1rem}
   .rides-head,.ride,.about{grid-template-columns:minmax(0,1fr)}
   .rides-head p{padding:0}
   .ride-tabs{gap:.35rem}.ride-tabs button{flex:1 1 0;padding:1.3rem .3rem .55rem}

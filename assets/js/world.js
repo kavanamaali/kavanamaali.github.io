@@ -132,7 +132,7 @@ export function createWorld(canvas, chapters, { still }) {
       c *= mix(0.78,1.0,smoothstep(0.0,0.35,vP.y)); gl_FragColor = vec4(mix(c,uSky,smoothstep(30.0,110.0,vD)),1.0); }` });
   // One milestone per book, at the spot where its chapter begins, then one last stone with his closing line.
   const books = chapters.filter(c => c.title).map((c, i) => [String(i + 1), c.title]); books.push(['…', 'ఇది ఆరంభం మాత్రమే']);
-  const stones = books.map(([n, title], i) => { const m = new THREE.Mesh(sg, face(stoneTexture(n, title))); m.scale.setScalar(2.6); m.userData = { w: (i + 1) * STEP + 2, side: i % 2 ? -1 : 1 }; scene.add(m); return m; });
+  const stones = books.map(([n, title], i) => { const m = new THREE.Mesh(sg, face(stoneTexture(n, title))); m.scale.setScalar(1.85); m.userData = { w: (i + 1) * STEP + 2, side: i % 2 ? -1 : 1 }; scene.add(m); return m; });
 
   const bike = createBike(U, renderer); bike.group.rotation.order = 'YXZ'; scene.add(bike.group); let spin = 0, lastW = 0;
 
@@ -153,7 +153,7 @@ export function createWorld(canvas, chapters, { still }) {
     const cx = road(z); cam.position.set(cx + mx * 0.5, 2.5 - my * 0.25, 0); cam.lookAt(road(z + 26) * 0.55 + cx * 0.45, portrait ? 3.6 : 4.2, -26);
     sun.position.set(road(z + 60) * 0.5 + cx * 0.5 + (portrait ? 6 : 3), portrait ? 34 : 17, -160);
     const stand = (m, w, off, side, turn) => { const d = w - z; m.visible = d > 0.5 && d < 170; m.position.set(road(w) + side * off, 0, -d); m.rotation.y = -side * turn; };
-    stones.forEach(m => stand(m, m.userData.w, 3.9, m.userData.side, 0.16));
+    stones.forEach(m => stand(m, m.userData.w, 3.5, m.userData.side, 0.16));
     // Agastya rides ahead on the centre line. He passes the camera on arrival, then keeps his distance.
     const near = THREE.MathUtils.smoothstep(p, 0.15, 0.8), stay = portrait ? THREE.MathUtils.lerp(19, 13, near) : 9.5, come = still ? 1 : 1 - Math.pow(1 - Math.min(1, Math.max(0, (now - t0 - 700) / 3600)), 3);
     const ahead = THREE.MathUtils.lerp(-3, stay, come), w = z + ahead, size = portrait ? 1.75 : 1.22; spin += w - lastW; lastW = w;
