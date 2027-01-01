@@ -9,3 +9,4 @@ node_modules/
 /stories-1/
 /stories-2/
 *.part.*
+*.part

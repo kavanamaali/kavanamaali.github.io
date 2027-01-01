@@ -30,7 +30,7 @@ fi
 
 files() { # every new, changed or staged file, leaving out half-written videos
   if [ -d .git ]; then { git -c core.quotepath=off ls-files -o -m --exclude-standard; git -c core.quotepath=off diff --cached --name-only; } 2>/dev/null
-  else find . -type f -printf '%P\n'; fi | grep -v '\.part\.' | sort -u
+  else find . -type f -printf '%P\n'; fi | { grep -vE '\.part(\.|$)' || true; } | { grep -E "${ONLY:-.}" || true; } | sort -u
 }
 files | tr '\n' '\0' | xargs -0 -r stat -c $'%s\t%n' | awk -F'\t' '
   { f=$2; split(f,p,"/")
