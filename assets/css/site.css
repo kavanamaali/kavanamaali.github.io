@@ -68,11 +68,10 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
 .book{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:center;gap:clamp(1.5rem,7vw,8rem)}
 .book>*{grid-row:1}
 .flip .cover{grid-column:2}.flip .stone{grid-column:1}
-.cover{width:min(23rem,58svh*.66,38vw);perspective:1400px;display:grid;grid-template-columns:100%;justify-items:center}
-.cover .amazon{margin-top:2.1rem}
-.cover img{width:100%;border-radius:2px 5px 5px 2px;transform:rotateY(var(--turn,14deg)) rotateZ(-1.5deg);box-shadow:-1px 0 0 #0003,10px 3px 0 -1px #EFEBDD,11px 4px 0 -1px #B9B4A2,0 2.6rem 3.4rem -1.2rem rgb(0 0 0/.6);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.flip .cover img{--turn:-12deg;box-shadow:1px 0 0 #0003,-10px 3px 0 -1px #EFEBDD,-11px 4px 0 -1px #B9B4A2,0 2.6rem 3.4rem -1.2rem rgb(0 0 0/.6)}
-.cover:hover img{transform:none}
+.cover{width:min(23rem,58svh*.66,38vw);display:grid;grid-template-columns:100%;justify-items:center}
+.cover .amazon{margin-top:1.5rem}
+.cover img{width:100%;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.18),0 1.6rem 2.6rem -.9rem rgb(0 0 0/.55);transition:transform .3s}
+.cover:hover img{transform:translateY(-4px)}
 .stone{width:min(21.5rem,100%);background:var(--lime);color:var(--ink);text-align:center;border-radius:50% 50% .4rem .4rem/8.5rem 8.5rem .4rem .4rem;overflow:hidden;box-shadow:0 2.4rem 3rem -1.6rem rgb(0 0 0/.6)}
 .stone header{background:var(--yellow);padding:1.3rem 1.2rem .5rem}
 .stone .km{display:block;font:800 3.5rem/1 var(--sign-font)}
@@ -247,7 +246,7 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
   .book{grid-template-columns:minmax(0,1fr);gap:0;align-content:center}
   .book .cover,.book .stone{grid-column:1;grid-row:auto}
   .cover{width:min(46vw,27svh);margin-bottom:1.1rem}
-  .cover .amazon{margin-top:1.3rem}
+  .cover .amazon{margin-top:1rem}
   .stone{width:min(19.5rem,100%);border-radius:50% 50% .4rem .4rem/6rem 6rem .4rem .4rem}
   .stone header{padding:.9rem 1rem .3rem}
   .stone .km{font-size:2.6rem}.stone h2{font-size:1.6rem}
