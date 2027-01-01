@@ -1,0 +1,11 @@
+# Raw Instagram export: private data (messages, logins, followers). Never commit.
+instagram-*/
+instagram-*.zip
+# Build scratch
+.cache/
+node_modules/
+*.log
+# Story archives: each is its own repo (see README)
+/stories-1/
+/stories-2/
+*.part.*
