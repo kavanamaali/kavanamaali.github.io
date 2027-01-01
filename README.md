@@ -1,6 +1,6 @@
 # kavanamaali.github.io
 
-The personal website of **Kavanamaali (కవనమాలి)**, Telugu author of eight books and traveller. It is built from his full Instagram archive: 1,202 posts, 283 videos and 4,385 stories.
+I am **Kavanamaali (కవనమాలి)**, Telugu author of eight books and traveller, and this is my personal website. It is built from my full Instagram archive: 1,202 posts, 283 videos and 4,385 stories.
 
 It is a plain static site. There is no build step on GitHub, no tracking, and fonts and three.js are hosted here. The only outside request is to YouTube, and only after a visitor presses play.
 
@@ -19,7 +19,7 @@ Then open <http://localhost:8080>. Opening the HTML files directly will not work
 | Path | Contents |
 | --- | --- |
 | `index.html` | Home: the road through the eight books, the rides, latest posts, about |
-| `videos.html` | His long YouTube videos, embedded |
+| `videos.html` | My long YouTube videos, embedded |
 | `journal.html`, `reels.html`, `stories.html` | The searchable archives |
 | `assets/` | Styles, scripts, fonts, book covers. `js/world.js` is the 3D road and its milestones, `js/bike.js` is Agastya |
 | `data/` | Captions and media lists that the archive pages read |
@@ -31,7 +31,7 @@ Then open <http://localhost:8080>. Opening the HTML files directly will not work
 
 ## Why there are four repositories
 
-GitHub Pages limits a site to 1 GB, and a file to 100 MB. All of his media is about 3 GB, so the newer reels and the stories live in three more repositories: [`reels-1`](https://github.com/kavanamaali/reels-1), [`stories-1`](https://github.com/kavanamaali/stories-1) and [`stories-2`](https://github.com/kavanamaali/stories-2). With Pages switched on for each, GitHub serves them at `kavanamaali.github.io/reels-1/` and so on, which is exactly where this site looks. Visitors see one website. This repository ignores those folders.
+GitHub Pages limits a site to 1 GB, and a file to 100 MB. All of my media is about 3 GB, so the newer reels and the stories live in three more repositories: [`reels-1`](https://github.com/kavanamaali/reels-1), [`stories-1`](https://github.com/kavanamaali/stories-1) and [`stories-2`](https://github.com/kavanamaali/stories-2). With Pages switched on for each, GitHub serves them at `kavanamaali.github.io/reels-1/` and so on, which is exactly where this site looks. Visitors see one website. This repository ignores those folders.
 
 One talk, 73 minutes long, is stored as three files because of the 100 MB limit (`tools/split.mjs`). The player joins them: the next part starts by itself.
 
@@ -51,7 +51,7 @@ Do the same with `reels-1`, `stories-1` and `stories-2` in place of `site`. Then
 
 ## Adding a new YouTube video
 
-Run `node tools/7-youtube.mjs`. It reads his channel, saves the new thumbnail and updates `data/videos.json`. To give the video a Telugu title, add a line to `tools/youtube-titles.json` and run it again.
+Run `node tools/7-youtube.mjs`. It reads my channel, saves the new thumbnail and updates `data/videos.json`. To give the video a Telugu title, add a line to `tools/youtube-titles.json` and run it again.
 
 ## Rebuilding from a newer export
 
