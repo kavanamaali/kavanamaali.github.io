@@ -115,6 +115,40 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
 /* Home strips */
 .sec-head{display:flex;justify-content:space-between;align-items:center;gap:1rem 2rem;flex-wrap:wrap;margin-bottom:clamp(1.5rem,3vw,2.5rem)}
 .notebook{padding:clamp(4rem,8vw,7rem) var(--pad)}
+.theatre{background:var(--asphalt);color:var(--lime);padding:clamp(4rem,8vw,7rem) var(--pad)}
+.theatre .intro{max-width:36rem;margin:-.75rem 0 2rem;line-height:1.65;color:#D5D4CC}
+.theatre .btn{background:var(--yellow);color:var(--ink)}
+.theatre :focus-visible{outline-color:var(--yellow);box-shadow:none}
+.theatre.empty{display:none}
+.stage{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(0,1fr);gap:clamp(1rem,2.2vw,2rem);align-items:center;scroll-margin:5rem}
+.screen{aspect-ratio:16/9;background:#000;border-radius:.35rem;overflow:hidden}
+.screen iframe{display:block;width:100%;height:100%;border:0}
+.poster{position:relative;display:block;width:100%;height:100%}
+.poster img{width:100%;height:100%;object-fit:contain}
+.poster .go{position:absolute;left:1.1rem;bottom:1.1rem;display:grid;place-items:center;width:clamp(3.6rem,6vw,5.2rem);aspect-ratio:1;background:var(--yellow);color:var(--ink);border-radius:50% 50% .5rem .5rem;box-shadow:0 .5rem 1.6rem rgb(0 0 0/.5);transition:transform .2s}
+.poster .go svg{width:45%}
+.poster:hover .go{transform:scale(1.1)}
+.stage .sign h3{font-size:clamp(1.6rem,2.5vw,2.35rem);line-height:1.35;margin:0}
+.stage .sign p{margin:0;font-size:1.05rem}
+.stage .sign .by{font:600 1.2rem/1.5 var(--sign-font)}
+.stage .sign .en{margin-top:.9rem;color:#D8EBDD}
+.stage .sign .when{margin-top:.9rem;padding-top:.8rem;border-top:1px solid #ffffff38;font:600 1rem/1.5 var(--sign-font);font-variant-numeric:tabular-nums}
+.stage .sign a{display:inline-block;margin-top:.5rem;padding:.35rem 0;font:600 1.05rem/1.4 var(--sign-font);text-underline-offset:.3em}
+.talks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:2rem clamp(1rem,2vw,1.75rem)}
+.talk{display:block;text-decoration:none;font-family:var(--sign-font)}
+.talk img{width:100%;aspect-ratio:16/9;border-radius:.3rem;background:#111214}
+.talk b{display:block;margin-top:.75rem;font-size:1.3rem;font-weight:700;line-height:1.4}
+.talk span{display:block;font-size:1.05rem;font-weight:500;line-height:1.45}
+.talk small{display:block;margin-top:.15rem;font-size:.98rem;font-weight:500;line-height:1.45;color:var(--mute);font-variant-numeric:tabular-nums}
+.talk:hover b{text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:4px;text-underline-offset:.25em}
+.talk[aria-current] img{outline:5px solid var(--yellow)}
+#talklist{margin-top:2.5rem;grid-template-columns:repeat(5,minmax(0,1fr))}
+#talklist small{color:#B5B4AC}
+.videos .page-head{padding-bottom:1.5rem}.videos .theatre{padding-block:clamp(1.25rem,3vw,2.5rem)}
+.videos .stage{scroll-margin:1rem}
+.talk-group{padding-top:2.5rem}
+.talk-group h2{font-size:clamp(1.9rem,4.2vw,3.1rem);line-height:1.35}
+.talk-group>p{max-width:38rem;margin:.15rem 0 1.6rem;line-height:1.6;color:var(--mute)}
 .watch{background:var(--yellow);padding:clamp(4rem,8vw,7rem) 0}
 .watch .sec-head{padding-inline:var(--pad)}
 .reel-strip{display:flex;gap:1rem;overflow-x:auto;padding:0 var(--pad) 1.25rem;scroll-snap-type:x proximity;scrollbar-color:var(--ink) transparent}
@@ -211,6 +245,16 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
   .ride-photo figcaption{position:static;max-width:none;padding:1.3rem var(--pad)}
   .ride-photo img{height:62vw;min-height:17rem}
   .reel-strip .tile{flex-basis:44vw}
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .theatre .screen{margin-inline:calc(var(--pad)*-1);border-radius:0}
+  .stage{scroll-margin:0}
+  .g-intro .talks{gap:1.1rem}
+  .g-intro .talk{display:grid;grid-template-columns:42% minmax(0,1fr);column-gap:.9rem;align-content:center}
+  .g-intro .talk img{grid-row:1/5;align-self:center}
+  .g-intro .talk b{margin:0;font-size:1.15rem}
+  .g-intro .talk span{font-size:1rem}
+  #talklist{display:flex;overflow-x:auto;gap:1rem;margin-inline:calc(var(--pad)*-1);padding:5px var(--pad) 1rem;scroll-snap-type:x proximity;scrollbar-color:var(--yellow) transparent}
+  #talklist .talk{flex:0 0 72vw;max-width:20rem;scroll-snap-align:center}
   .viewer[open]{display:block;overflow-y:auto}
   .v-media{height:72dvh}
   .v-side{height:auto;min-height:28dvh}

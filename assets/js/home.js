@@ -1,5 +1,6 @@
 import { $, chrome, load, tile, viewer, masonry, columns } from './common.js';
 import { drawRides } from './rides.js';
+import { loadVideos, player, card } from './talks.js';
 chrome(); drawRides();
 
 // The road
@@ -28,3 +29,8 @@ const fill = async (name, box, pick) => {
 };
 fill('posts', '#latest', a => a.slice(0, 15)).catch(() => $('#notebook').classList.add('empty'));
 fill('reels', '#reelstrip', a => a.slice(0, 16)).catch(() => $('#watch').classList.add('empty'));
+
+loadVideos().then(all => {
+  const p = player($('#stage')), open = v => { p.show(v, true); $('#stage').scrollIntoView({ block: 'center' }); };
+  $('#talklist').append(...all.slice(0, 5).map(v => card(v, open))); p.show(all[0]); $('[data-count=videos]').textContent = all.length;
+}).catch(() => $('#talks').classList.add('empty'));

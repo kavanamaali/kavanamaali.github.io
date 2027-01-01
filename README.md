@@ -2,7 +2,7 @@
 
 The personal website of **Kavanamaali (కవనమాలి)**, Telugu author of eight books and traveller. It is built from his full Instagram archive: 1,202 posts, 283 videos and 4,385 stories.
 
-It is a plain static site. There is no build step on GitHub, no tracking, and no outside requests: fonts and three.js are hosted here.
+It is a plain static site. There is no build step on GitHub, no tracking, and fonts and three.js are hosted here. The only outside request is to YouTube, and only after a visitor presses play.
 
 ## Preview on your computer
 
@@ -19,6 +19,7 @@ Then open <http://localhost:8080>. Opening the HTML files directly will not work
 | Path | Contents |
 | --- | --- |
 | `index.html` | Home: the road through the eight books, the rides, latest posts, about |
+| `videos.html` | His long YouTube videos, embedded |
 | `journal.html`, `reels.html`, `stories.html` | The searchable archives |
 | `assets/` | Styles, scripts, fonts, book covers |
 | `data/` | Captions and media lists that the archive pages read |
@@ -42,6 +43,10 @@ bash tools/publish.sh site --push      # send to GitHub
 ```
 
 Do the same with `stories-1` and `stories-2` in place of `site`. Create those two empty repositories on GitHub first, then switch on Pages for each under **Settings → Pages → Deploy from a branch → main**.
+
+## Adding a new YouTube video
+
+Run `node tools/7-youtube.mjs`. It reads his channel, saves the new thumbnail and updates `data/videos.json`. To give the video a Telugu title, add a line to `tools/youtube-titles.json` and run it again.
 
 ## Rebuilding from a newer export
 

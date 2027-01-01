@@ -1,7 +1,7 @@
 // Shared by every page: navigation, footer, media paths, tiles and the full-screen viewer.
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const PAGES = [['index.html#books', 'పుస్తకాలు', 'Books'], ['index.html#rides', 'ప్రయాణాలు', 'Rides'], ['journal.html', 'రాతలు', 'Posts'], ['reels.html', 'మాటలు', 'Reels'], ['stories.html', 'క్షణాలు', 'Stories'], ['index.html#about', 'నేను', 'About']];
+const PAGES = [['index.html#books', 'పుస్తకాలు', 'Books'], ['index.html#rides', 'ప్రయాణాలు', 'Rides'], ['journal.html', 'రాతలు', 'Posts'], ['videos.html', 'సంభాషణలు', 'Videos'], ['reels.html', 'మాటలు', 'Reels'], ['stories.html', 'క్షణాలు', 'Stories'], ['index.html#about', 'నేను', 'About']];
 const here = location.pathname.split('/').pop() || 'index.html';
 
 export function chrome() {
@@ -13,7 +13,7 @@ export function chrome() {
   const menu = $('.menu'); $('.nav-open').onclick = () => menu.showModal();
   menu.onclick = e => { if (e.target.closest('button,a')) menu.close(); };
   $('[data-foot]').outerHTML = `<footer class="foot"><p class="begin">ఇది ఆరంభం మాత్రమే</p><p class="sig">ఇట్లు<br>మీ కవనమాలి</p>
-    <nav lang="en" aria-label="Footer">${PAGES.map(([h, , en]) => `<a href="${h}">${en}</a>`).join('')}<a href="https://www.instagram.com/kavanamaali/" rel="me noopener">Instagram</a></nav></footer>`;
+    <nav lang="en" aria-label="Footer">${PAGES.map(([h, , en]) => `<a href="${h}">${en}</a>`).join('')}<a href="https://www.instagram.com/kavanamaali/" rel="me noopener">Instagram</a><a href="https://www.youtube.com/@kavanamaali" rel="me noopener">YouTube</a></nav></footer>`;
   let was = scrollY; const bar = $('.nav');
   const mark = () => { const y = scrollY; document.body.classList.toggle('scrolled', y > innerHeight * 0.6); if (Math.abs(y - was) > 8) { bar.classList.toggle('away', y > was && y > 120); was = y; } }; mark();
   bar.addEventListener('focusin', () => bar.classList.remove('away')); addEventListener('scroll', mark, { passive: true });
@@ -32,8 +32,9 @@ export const thumb = (p, m) => p.kind === 'story' ? `${dir(p)}thumbs/${m[0]}.web
 
 const fmt = new Intl.DateTimeFormat('te-IN', { day: 'numeric', month: 'long', year: 'numeric' }), fmtM = new Intl.DateTimeFormat('te-IN', { month: 'long', year: 'numeric' });
 const day = d => new Date(d.slice(0, 10) + 'T12:00');
+export const longDate = d => fmt.format(day(d));
 export const month = d => fmtM.format(day(d));
-const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+export const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 
 export function tile(p, open) {
   const m = p.m[0], a = el('a', { className: 'tile', href: '#p=' + p.id });
