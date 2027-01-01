@@ -138,8 +138,8 @@ export function createBike(U, renderer) {
   };
   const rear = wheel(0.14, true), front = wheel(0.1); rear.position.set(0, R, REAR); front.position.set(0, R, FRONT); lean.add(rear, front);
 
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.21), finish(new THREE.MeshStandardMaterial({ map: plateTexture(), transparent: true, roughness: 0.45, metalness: 0, envMap, emissive: '#FFFFFF', emissiveIntensity: 0.32 })));
-  plate.material.emissiveMap = plate.material.map; plate.position.set(0, 0.555, 1.03); plate.rotation.x = -0.2; lean.add(plate);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.155), finish(new THREE.MeshStandardMaterial({ map: plateTexture(), transparent: true, roughness: 0.45, metalness: 0, envMap, emissive: '#FFFFFF', emissiveIntensity: 0.32 })));
+  plate.material.emissiveMap = plate.material.map; plate.position.set(0, 0.55, 1.03); plate.rotation.x = -0.2; lean.add(plate);
 
   // Tail lamp glow, headlamp light on the road, and a soft shadow: flat cards with a round falloff
   const card = (w, h, frag, add) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: U,

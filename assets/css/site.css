@@ -72,6 +72,18 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
 .cover .amazon{margin-top:1.5rem}
 .cover img{width:100%;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.18),0 1.6rem 2.6rem -.9rem rgb(0 0 0/.55);transition:transform .3s}
 .cover:hover img{transform:translateY(-4px)}
+.soon{container-type:inline-size;position:relative;width:100%;aspect-ratio:640/976;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:4px;background:#15161A radial-gradient(120% 70% at 50% 108%,#FF7A1F59,#FF7A1F00 70%);color:#F6EFE3;font-family:var(--sign-font);box-shadow:0 0 0 1px rgb(0 0 0/.18),0 1.6rem 2.6rem -.9rem rgb(0 0 0/.55);transition:transform .3s}
+.cover:hover .soon{transform:translateY(-4px)}
+.soon::before{content:"";position:absolute;inset:4.5cqw;border:1px solid #ffffff2b;border-radius:2px}
+.soon-part{margin-top:14cqw;font-weight:700;font-size:5.4cqw;line-height:1.4;color:#FFB915}
+.soon-name{margin-top:3cqw;font-weight:800;font-size:19cqw;line-height:1.3}
+.soon-sub{font-weight:700;font-size:9.4cqw;line-height:1.4;color:#FFB915}
+.soon-tape{position:absolute;left:-12%;right:-12%;top:62%;padding-block:1.7cqw;background:repeating-linear-gradient(-45deg,#1D1C19 0 2.6cqw,#FFB915 0 5.2cqw);transform:rotate(-8deg);box-shadow:0 1.5cqw 4cqw rgb(0 0 0/.5)}
+.soon-tape b{display:block;padding:1.6cqw 0 .6cqw;background:#FFB915;color:#1D1C19;font-weight:800;font-size:10.5cqw;line-height:1.3}
+.soon-by{margin-top:auto;margin-bottom:9.5cqw;font-weight:700;font-size:5.8cqw;line-height:1.4}
+.soon-tag{display:inline-flex;align-items:baseline;gap:.6rem;margin-top:1.5rem;padding:.7rem 1.3rem .4rem;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:.55rem;box-shadow:0 1.1rem 1.6rem -.8rem rgb(0 0 0/.6);white-space:nowrap}
+.soon-tag b{font:800 1.35rem/1.3 var(--sign-font)}
+.soon-tag small{font:600 1rem/1.3 var(--sign-font)}
 .stone{width:min(17.5rem,100%);background:var(--lime);color:var(--ink);text-align:center;border-radius:50% 50% .4rem .4rem/7rem 7rem .4rem .4rem;overflow:hidden;box-shadow:0 2.4rem 3rem -1.6rem rgb(0 0 0/.6)}
 .stone header{background:var(--yellow);padding:1rem 1rem .45rem}
 .stone .km{display:block;font:800 2.6rem/1 var(--sign-font)}
@@ -247,7 +259,7 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
   .book{grid-template-columns:minmax(0,1fr);gap:0;align-content:center}
   .book .cover,.book .stone{grid-column:1;grid-row:auto}
   .cover{width:min(46vw,27svh);margin-bottom:1.1rem}
-  .cover .amazon{margin-top:1rem}
+  .cover .amazon,.soon-tag{margin-top:1rem}
   .stone{width:min(17rem,100%);border-radius:50% 50% .4rem .4rem/5.5rem 5.5rem .4rem .4rem}
   .stone header{padding:.7rem 1rem .3rem}
   .stone .km{font-size:2.2rem}.stone h2{font-size:1.4rem}.year{font-size:1.2rem}

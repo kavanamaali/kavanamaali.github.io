@@ -40,7 +40,7 @@ function stoneTexture(number, title, year) {
   g.fillStyle = '#FBFBF7'; g.fillRect(0, 0, W, H); g.fillStyle = '#FFB915'; g.fillRect(0, 0, W, 350);
   g.fillStyle = '#1D1C19'; g.textAlign = 'center';
   font(54); if (number !== '…') g.fillText('పుస్తకం', W / 2, 118); font(230); g.fillText(number, W / 2, 318);
-  const room = year ? 325 : 430; if (year) { font(124); g.fillText(year, W / 2, 788); }
+  const room = year ? 325 : 430; if (year) { font(/\d/.test(year) ? 124 : 104); g.fillText(year, W / 2, 788); } // a year, or a word such as త్వరలో for a book still to come
   let px = 104, lines; // the largest size at which every line fits
   for (; px > 40; px -= 4) { font(px); lines = title.split(/\s+/).reduce((a, w) => { const t = a.length ? a.at(-1) + ' ' + w : w; if (a.length && g.measureText(t).width <= W - 56) a[a.length - 1] = t; else a.push(w); return a; }, []); if (lines.length * px * 1.28 <= (year ? 300 : 380) && lines.every(l => g.measureText(l).width <= W - 56)) break; }
   lines.forEach((l, i) => g.fillText(l, W / 2, 350 + (room - lines.length * px * 1.28) / 2 + px * (1.02 + i * 1.28)));
