@@ -21,7 +21,7 @@ Then open <http://localhost:8080>. Opening the HTML files directly will not work
 | `index.html` | Home: the road through the eight books, the rides, latest posts, about |
 | `videos.html` | His long YouTube videos, embedded |
 | `journal.html`, `reels.html`, `stories.html` | The searchable archives |
-| `assets/` | Styles, scripts, fonts, book covers |
+| `assets/` | Styles, scripts, fonts, book covers. `js/world.js` is the 3D road and its milestones, `js/bike.js` is Agastya |
 | `data/` | Captions and media lists that the archive pages read |
 | `media/photos`, `media/videos`, `media/thumbs` | Post and reel media, by year |
 | `media/captions` | Subtitles for videos that had them |

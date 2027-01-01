@@ -1,5 +1,6 @@
 // The road through the eight books. Every hill is a ribbon whose ridge is a line of his own prose.
 import * as THREE from '../vendor/three.module.min.js';
+import { createBike } from './bike.js';
 
 const LINES = [
   'ఒక ప్రయాణంలో పుట్టిన చిన్ని ఆలోచన, ఒక ప్రయాణం కథగా మారిన రచన ఈ నీలకురింజి. నా వరకూ ఇదొక హృద్యమైన మజిలీ. రాస్తున్నంతసేపూ నన్ను నాకు కానుకిచ్చిన నవల.',
@@ -11,7 +12,7 @@ const LINES = [
   'నేను కక్కిన వాక్యాలు, నేను చెక్కిన వ్యక్తీకరణలు, ఈ వ్యథలు, ఈ రచనలు ఇవన్నీ నేనే. నేను కానిదేదీ నా నుండి రాదు. నన్ను కాదన్నవారితో నాకు లెక్కే లేదు.',
   'ఎంతో కాలం నుండి నాలోనే మిగిలిపోయిన ప్రశ్నలకి ఈ పుస్తకాలు అక్షరరూపాలు.. నా ప్రతీ పుస్తకాన్ని ఒక వాక్యంలో దాచుకోవడం నా అలవాటు.',
 ];
-const ROWS = LINES.length, STEP = 40; // world units between two chapters
+const ROWS = LINES.length, STEP = 30; // world units between two chapters, and between two milestones
 
 const COMMON = /* glsl */`
   uniform float uCam;
@@ -19,6 +20,7 @@ const COMMON = /* glsl */`
   float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
   float noise(float x){ float i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f); return mix(hash(i),hash(i+1.0),f); }`;
 const road = w => 5 * Math.sin(w * 0.035) + 2.5 * Math.sin(w * 0.013 + 1);
+const slope = w => 0.175 * Math.cos(w * 0.035) + 0.0325 * Math.cos(w * 0.013 + 1), bend = w => -0.006125 * Math.sin(w * 0.035) - 0.0004225 * Math.sin(w * 0.013 + 1);
 
 function textTexture(small) {
   const h = small ? 64 : 112, c = document.createElement('canvas');
@@ -31,14 +33,17 @@ function textTexture(small) {
   return { t, aspect: c.width / h };
 }
 
-function stoneTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 416;
-  const g = c.getContext('2d');
-  g.fillStyle = '#FBFBF7'; g.fillRect(0, 0, 256, 416); g.fillStyle = '#FFB915'; g.fillRect(0, 0, 256, 170);
-  g.fillStyle = '#1D1C19'; g.textAlign = 'center'; g.font = '800 92px "Anek Telugu"'; g.fillText('క', 128, 130);
-  g.font = '700 46px "Anek Telugu"'; g.fillText('కవనమాలి', 128, 250);
-  g.fillRect(28, 290, 200, 6);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
+// A milestone face: the book's number in the yellow cap, its title below.
+function stoneTexture(number, title) {
+  const W = 512, H = 832, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), font = px => { g.font = `800 ${px}px "Anek Telugu", sans-serif`; };
+  g.fillStyle = '#FBFBF7'; g.fillRect(0, 0, W, H); g.fillStyle = '#FFB915'; g.fillRect(0, 0, W, 350);
+  g.fillStyle = '#1D1C19'; g.textAlign = 'center';
+  font(54); if (number !== '…') g.fillText('పుస్తకం', W / 2, 118); font(230); g.fillText(number, W / 2, 318);
+  let px = 104, lines; // the largest size at which every line fits
+  for (; px > 40; px -= 4) { font(px); lines = title.split(/\s+/).reduce((a, w) => { const t = a.length ? a.at(-1) + ' ' + w : w; if (a.length && g.measureText(t).width <= W - 56) a[a.length - 1] = t; else a.push(w); return a; }, []); if (lines.length * px * 1.28 <= 380 && lines.every(l => g.measureText(l).width <= W - 56)) break; }
+  lines.forEach((l, i) => g.fillText(l, W / 2, 350 + (430 - lines.length * px * 1.28) / 2 + px * (1.02 + i * 1.28)));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t;
 }
 
 export function createWorld(canvas, chapters, { still }) {
@@ -120,21 +125,26 @@ export function createWorld(canvas, chapters, { still }) {
   // Kilometre stones
   const sh = new THREE.Shape(); sh.moveTo(-0.5, 0); sh.lineTo(-0.5, 1.15); sh.absellipse(0, 1.15, 0.5, 0.47, Math.PI, 0, true); sh.lineTo(0.5, 0);
   const sg = new THREE.ExtrudeGeometry(sh, { depth: 0.28, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 20 });
-  const sm = new THREE.ShaderMaterial({ uniforms: { ...U, uFace: { value: stoneTexture() } },
+  const face = tex => new THREE.ShaderMaterial({ uniforms: { ...U, uFace: { value: tex } },
     vertexShader: 'varying vec3 vP, vN; varying float vD; void main(){ vP=position; vN=normal; vec4 p=modelViewMatrix*vec4(position,1.0); vD=-p.z; gl_Position=projectionMatrix*p; }',
     fragmentShader: /* glsl */`uniform sampler2D uFace; uniform vec3 uSky; varying vec3 vP, vN; varying float vD;
       void main(){ vec2 uv = vec2(vP.x+0.5, clamp(vP.y/1.62,0.01,0.99)); vec3 c = vN.z>0.6 ? texture2D(uFace, uv).rgb : (vP.y>0.96 ? vec3(0.86,0.6,0.04) : vec3(0.74,0.74,0.71));
       c *= mix(0.78,1.0,smoothstep(0.0,0.35,vP.y)); gl_FragColor = vec4(mix(c,uSky,smoothstep(30.0,110.0,vD)),1.0); }` });
-  const stones = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(sg, sm); scene.add(m); return m; });
+  // One milestone per book, at the spot where its chapter begins, then one last stone with his closing line.
+  const books = chapters.filter(c => c.title).map((c, i) => [String(i + 1), c.title]); books.push(['…', 'ఇది ఆరంభం మాత్రమే']);
+  const stones = books.map(([n, title], i) => { const m = new THREE.Mesh(sg, face(stoneTexture(n, title))); m.scale.setScalar(2.6); m.userData = { w: (i + 1) * STEP + 2, side: i % 2 ? -1 : 1 }; scene.add(m); return m; });
 
-  let target = 0, p = 0, drift = 0, mx = 0, my = 0, live = true, last = 0, t0 = 0, portrait = false;
+  const bike = createBike(U, renderer); bike.group.rotation.order = 'YXZ'; scene.add(bike.group); let spin = 0, lastW = 0;
+
+  const coast = v => THREE.MathUtils.lerp(14, 5, THREE.MathUtils.smoothstep(v, 0, 1)); let target = 0, p = 0, drift = 0, mx = 0, my = 0, live = true, last = 0, t0 = 0, portrait = false;
   const size = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false);
     cam.aspect = w / h; portrait = w < h; cam.fov = portrait ? 64 : 48; cam.updateProjectionMatrix();
   };
   const draw = now => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; t0 ||= now;
-    if (still) p = target; else { p += (target - p) * (1 - Math.exp(-dt * 5)); drift += dt * 0.9; U.uRise.value = Math.min(1, (now - t0) / 2600); }
+    if (still) { p = target; drift = coast(p); } else { // Scrolling is the ride. When it stops, the bike coasts a little further and comes to rest.
+      const was = p; p += (target - p) * (1 - Math.exp(-dt * 4)); drift = drift * Math.exp(-Math.abs(p - was) * 1.5) + (coast(p) - drift) * (1 - Math.exp(-dt / 5)); U.uRise.value = Math.min(1, (now - t0) / 2600); }
     const z = p * STEP + drift; U.uCam.value = z;
     // Change skies quickly, half way between two books, so text always sits on its own colour.
     const i = Math.min(pal.length - 1, Math.floor(p)), f = THREE.MathUtils.smoothstep(p - i, 0.36, 0.64), a = pal[i], b = pal[Math.min(pal.length - 1, i + 1)];
@@ -142,7 +152,13 @@ export function createWorld(canvas, chapters, { still }) {
     renderer.setClearColor(U.uSky.value);
     const cx = road(z); cam.position.set(cx + mx * 0.5, 2.5 - my * 0.25, 0); cam.lookAt(road(z + 26) * 0.55 + cx * 0.45, portrait ? 3.6 : 4.2, -26);
     sun.position.set(road(z + 60) * 0.5 + cx * 0.5 + (portrait ? 6 : 3), portrait ? 34 : 17, -160);
-    stones.forEach((m, k) => { const w = Math.floor(z / 18) * 18 + (k + 1) * 18 - 14, d = w - z; m.visible = d > -1; m.position.set(road(w) + (Math.round(w / 18) % 2 ? 3.1 : -3.1), 0, -d); m.rotation.y = m.position.x > cx ? -0.22 : 0.22; });
+    const stand = (m, w, off, side, turn) => { const d = w - z; m.visible = d > 0.5 && d < 170; m.position.set(road(w) + side * off, 0, -d); m.rotation.y = -side * turn; };
+    stones.forEach(m => stand(m, m.userData.w, 3.9, m.userData.side, 0.16));
+    // Agastya rides ahead on the centre line. He passes the camera on arrival, then keeps his distance.
+    const near = THREE.MathUtils.smoothstep(p, 0.15, 0.8), stay = portrait ? THREE.MathUtils.lerp(19, 13, near) : 9.5, come = still ? 1 : 1 - Math.pow(1 - Math.min(1, Math.max(0, (now - t0 - 700) / 3600)), 3);
+    const ahead = THREE.MathUtils.lerp(-3, stay, come), w = z + ahead, size = portrait ? 1.75 : 1.22; spin += w - lastW; lastW = w;
+    bike.group.visible = ahead > 0.5; bike.group.scale.setScalar(size); bike.group.position.set(road(w), 0, -ahead); bike.plate.scale.setScalar(portrait ? 1.3 : 1.12);
+    bike.group.rotation.y = -Math.atan(slope(w)); bike.pose(-bend(w) * 34 + (still ? 0 : Math.sin(now * 0.0012) * 0.006), spin / size); bike.light(U.uSky.value, U.uSun.value);
     renderer.render(scene, cam);
   };
   const loop = now => { if (!live) return; draw(now); if (!still) requestAnimationFrame(loop); };

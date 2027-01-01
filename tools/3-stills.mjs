@@ -42,6 +42,7 @@ if (what === 'make') {
     try {
       fs.mkdirSync(path.dirname(pic), { recursive: true });
       await run(FFMPEG, ['-v', 'error', '-y', '-ss', (db[m.id].dur / 2).toFixed(2), '-i', m.file, '-frames:v', '1', png]);
+      if (!fs.existsSync(png)) await run(FFMPEG, ['-v', 'error', '-y', '-i', m.file, '-frames:v', '1', png]); // picture track shorter than the sound
       await sharp(png).resize({ width: 1440, height: 2560, fit: 'inside', withoutEnlargement: true }).avif({ quality: 60, effort: 3 }).toFile(pic + '.part'); fs.renameSync(pic + '.part', pic); fs.unlinkSync(png);
       if (snd) { const tmp = snd.replace(/\.m4a$/, '.part.m4a'); await run(FFMPEG, ['-v', 'error', '-y', '-i', m.file, '-vn', '-map', '0:a:0', '-c:a', 'copy', '-map_metadata', '-1', '-map_chapters', '-1', '-movflags', '+faststart', tmp]); fs.renameSync(tmp, snd); }
       n++;

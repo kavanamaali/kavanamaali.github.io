@@ -20,6 +20,6 @@ for (const [name, id, q] of B) {
   await sharp(tmp).sharpen({ sigma: 0.6 }).webp({ quality: 86 }).toFile(path.join(out, name + '.webp')); fs.unlinkSync(tmp);
 }
 const P = path.join(ROOT, 'assets/img');
-for (const [name, id, w] of [['ride-rest', '17994934347003350', 1440], ['river', '17885170467575101', 1100]])
+for (const [name, id, w] of [['ride-rest', '17994934347003350', 1440], ['about', '18086643698430201', 1100]])
   await sharp(file[id]).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(P, name + '.webp'));
 console.log('covers and photos written');
