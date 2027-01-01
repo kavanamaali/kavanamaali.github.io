@@ -25,12 +25,15 @@ Then open <http://localhost:8080>. Opening the HTML files directly will not work
 | `data/` | Captions and media lists that the archive pages read |
 | `media/photos`, `media/videos`, `media/thumbs` | Post and reel media, by year |
 | `media/captions` | Subtitles for videos that had them |
-| `stories-1/`, `stories-2/` | Story media, up to 2024 and from 2025 |
+| `reels-1/` | Reels from 2025 on |
+| `stories-1/`, `stories-2/` | Story media, up to June 2025 and from July 2025 |
 | `tools/` | Scripts that turned the Instagram export into all of the above |
 
-## Why stories are separate repositories
+## Why there are four repositories
 
-GitHub Pages limits a site to 1 GB, and a file to 100 MB. The stories hold 15 hours of video, so they live in two more repositories, `stories-1` and `stories-2`. With Pages switched on for each, GitHub serves them at `kavanamaali.github.io/stories-1/` and `/stories-2/`, which is exactly where this site looks. They are ignored by this repository.
+GitHub Pages limits a site to 1 GB, and a file to 100 MB. All of his media is about 3 GB, so the newer reels and the stories live in three more repositories: `reels-1`, `stories-1` and `stories-2`. With Pages switched on for each, GitHub serves them at `kavanamaali.github.io/reels-1/` and so on, which is exactly where this site looks. Visitors see one website. This repository ignores those folders.
+
+About half of the stories are a single still picture with music. They are published as a photo plus a sound file, which is sharper and loads faster than a video.
 
 ## Publishing
 
@@ -42,7 +45,7 @@ bash tools/publish.sh site --commit    # commit on this computer
 bash tools/publish.sh site --push      # send to GitHub
 ```
 
-Do the same with `stories-1` and `stories-2` in place of `site`. Create those two empty repositories on GitHub first, then switch on Pages for each under **Settings → Pages → Deploy from a branch → main**.
+Do the same with `reels-1`, `stories-1` and `stories-2` in place of `site`. Then switch on Pages for each under **Settings → Pages → Deploy from a branch → main**.
 
 ## Adding a new YouTube video
 
@@ -56,6 +59,7 @@ Unzip the Instagram export (HTML format) into this folder. You need Node 20 or l
 cd tools && npm install && cd ..
 node tools/1-manifest.mjs
 node tools/2-probe.mjs
+node tools/3-stills.mjs check && node tools/3-stills.mjs list && node tools/3-stills.mjs make
 node tools/3-images.mjs all main && node tools/3-images.mjs all story
 node tools/4-videos.mjs main && node tools/4-videos.mjs story
 node tools/5-covers.mjs

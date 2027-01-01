@@ -3,13 +3,13 @@
 // Already-light videos are copied bit for bit. Heavy ones are re-encoded (H.264, about VMAF 95), and the
 // original stream is kept whenever re-encoding would not save at least 12%. Metadata is always stripped.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
-import { ROOT, CACHE, FFMPEG, run, pool } from './env.mjs'; import { manifest, probe, full } from './paths.mjs';
+import { ROOT, CACHE, FFMPEG, run, pool } from './env.mjs'; import { manifest, probe, full, isStill } from './paths.mjs';
 os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL);
 const which = process.argv[2], db = probe(), LOG = path.join(CACHE, `video-${which}.log`);
 const LIMIT = 95e6; // GitHub rejects files over 100 MB
 const HEAVY = which === 'story' ? 600000 : 120000; // the story volumes have room, so nearly all stories stay untouched originals
 const jobs = manifest().filter(p => (p.kind === 'story') === (which === 'story'))
-  .flatMap(p => p.media.filter(m => m.type === 'video').map(m => ({ m, out: path.join(ROOT, full(p, m)), q: db[m.id] })))
+  .flatMap(p => p.media.filter(m => m.type === 'video' && !isStill(m)).map(m => ({ m, out: path.join(ROOT, full(p, m)), q: db[m.id] })))
   .filter(j => !fs.existsSync(j.out)).sort((a, b) => (a.q.vbr > HEAVY) - (b.q.vbr > HEAVY) || b.q.dur * b.q.vbr - a.q.dur * a.q.vbr);
 const log = s => fs.appendFileSync(LOG, s + '\n');
 log(`start ${jobs.length} videos`); let n = 0; const t0 = Date.now();

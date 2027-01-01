@@ -5,7 +5,8 @@ instagram-*.zip
 .cache/
 node_modules/
 *.log
-# Story archives: each is its own repo (see README)
+# Stories and newer reels: each folder is its own repo (see README)
+/reels-1/
 /stories-1/
 /stories-2/
 *.part.*

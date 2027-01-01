@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Commit one part of the site in small batches, then push one commit at a time so no single push is large.
-#   bash tools/publish.sh site|stories-1|stories-2             show the plan, change nothing
-#   bash tools/publish.sh site|stories-1|stories-2 --commit    make the commits on this computer only
-#   bash tools/publish.sh site|stories-1|stories-2 --push      push the commits that are not on GitHub yet
+#   PART is one of: site  reels-1  stories-1  stories-2
+#   bash tools/publish.sh PART             show the plan, change nothing
+#   bash tools/publish.sh PART --commit    make the commits on this computer only
+#   bash tools/publish.sh PART --push      push the commits that are not on GitHub yet
 set -euo pipefail
 part=${1:-}; mode=${2:-}; MAX=$((40*1024*1024)); root=$(cd "$(dirname "$0")/.." && pwd)
 case "$part" in
   site) dir=$root; remote=git@github.com:kavanamaali/kavanamaali.github.io.git ;;
-  stories-1|stories-2) dir=$root/$part; remote=git@github.com:kavanamaali/$part.git ;;
-  *) echo "Usage: bash tools/publish.sh site|stories-1|stories-2 [--commit|--push]"; exit 1 ;;
+  reels-1|stories-1|stories-2) dir=$root/$part; remote=git@github.com:kavanamaali/$part.git ;;
+  *) echo "Usage: bash tools/publish.sh site|reels-1|stories-1|stories-2 [--commit|--push]"; exit 1 ;;
 esac
 case "$mode" in ''|--commit|--push) ;; *) echo "Unknown option $mode"; exit 1 ;; esac
 cd "$dir"; mkdir -p "$root/.cache"; batches=$root/.cache/publish-$part.tsv
@@ -38,6 +39,7 @@ files | tr '\n' '\0' | xargs -0 -r stat -c $'%s\t%n' | awk -F'\t' '
     else if (f ~ /^media\/photos\//) g="5\tpost photos from " p[3]
     else if (f ~ /^media\//) g="6\t" (p[2]=="thumbs" ? "thumbnails" : p[2])
     else if (f ~ /^20[0-9][0-9]-[0-9][0-9]\//) g="5\tstories from " substr(p[1],1,4)
+    else if (f ~ /^20[0-9][0-9]\//) g="5\treels from " p[1]
     else if (f ~ /^data\//) g="4\tcaptions and media lists"
     else if (f ~ /^tools\//) g="3\tbuild tools"
     else if (f ~ /^assets\// || f ~ /\.(html|xml|txt)$/) g="2\tpages, styles and scripts"
