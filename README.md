@@ -31,7 +31,7 @@ Then open <http://localhost:8080>. Opening the HTML files directly will not work
 
 ## Why there are four repositories
 
-GitHub Pages limits a site to 1 GB, and a file to 100 MB. All of his media is about 3 GB, so the newer reels and the stories live in three more repositories: `reels-1`, `stories-1` and `stories-2`. With Pages switched on for each, GitHub serves them at `kavanamaali.github.io/reels-1/` and so on, which is exactly where this site looks. Visitors see one website. This repository ignores those folders.
+GitHub Pages limits a site to 1 GB, and a file to 100 MB. All of his media is about 3 GB, so the newer reels and the stories live in three more repositories: [`reels-1`](https://github.com/kavanamaali/reels-1), [`stories-1`](https://github.com/kavanamaali/stories-1) and [`stories-2`](https://github.com/kavanamaali/stories-2). With Pages switched on for each, GitHub serves them at `kavanamaali.github.io/reels-1/` and so on, which is exactly where this site looks. Visitors see one website. This repository ignores those folders.
 
 One talk, 73 minutes long, is stored as three files because of the 100 MB limit (`tools/split.mjs`). The player joins them: the next part starts by itself.
 
