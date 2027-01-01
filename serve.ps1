@@ -17,7 +17,7 @@ $work = {
       $file = [IO.Path]::GetFullPath([IO.Path]::Combine($root, $rel))
       if ($file.EndsWith('\')) { $file += 'index.html' }
       # Serve only the site itself, never the raw Instagram export or hidden folders.
-      $private = $file.Substring([Math]::Min($root.Length, $file.Length)) -match '^(instagram-|\.|tools\\)'
+      $private = $file.Substring([Math]::Min($root.Length, $file.Length)) -match '^(instagram-|tools\\)|(^|\\)\.'
       if ($private -or -not $file.StartsWith($root) -or -not [IO.File]::Exists($file)) { $res.StatusCode = 404; $file = $root + '404.html' }
       $res.ContentType = $types[[IO.Path]::GetExtension($file).ToLower()]; $res.Headers['Accept-Ranges'] = 'bytes'; $res.Headers['Cache-Control'] = 'no-cache'
       $fs = New-Object IO.FileStream($file, 'Open', 'Read', 'ReadWrite'); $from = 0; $to = $fs.Length - 1
