@@ -23,9 +23,15 @@ export function chrome() {
 // Type 0 is a photo, 1 a video, 2 a photo with its own sound file. A talk too long for one file comes in parts: id-1, id-2 and so on.
 let split = '2025-07-01', reelSplit = '2025-01-01';
 const kindOf = { posts: 'post', reels: 'reel', stories: 'story' };
+const get = f => fetch(`data/${f}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const ready = (rows, name) => { rows.forEach(r => { r.kind = kindOf[name]; r.id = r.m[0][0]; }); return rows; };
 export async function load(name) {
-  const [rows, cfg] = await Promise.all([fetch(`data/${name}.json`), fetch('data/config.json')].map(p => p.then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
-  split = cfg.storySplit; reelSplit = cfg.reelSplit; rows.forEach(r => { r.kind = kindOf[name]; r.id = r.m[0][0]; }); return rows;
+  const [rows, cfg] = await Promise.all([get(name), get('config')]);
+  split = cfg.storySplit; reelSplit = cfg.reelSplit; return ready(rows, name);
+}
+// The home page shows only the newest few, so it reads a small file instead of the full lists.
+export async function loadHome() {
+  const h = await get('home'); split = h.storySplit; reelSplit = h.reelSplit; ready(h.posts, 'posts'); ready(h.reels, 'reels'); return h;
 }
 const dir = p => `${p.d < split ? 'stories-1' : 'stories-2'}/${p.d.slice(0, 7)}/`;
 export const full = (p, m) => {

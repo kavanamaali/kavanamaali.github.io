@@ -13,7 +13,7 @@ export function player(box) {
   return { show(v, start) {
     if (start) play(v); else {
       const b = el('button', { type: 'button', className: 'poster', ariaLabel: `Play ${v.en}`, onclick: () => { play(v); screen.firstChild.focus(); } });
-      b.append(el('img', { src: `assets/yt/${v.id}.webp`, width: 1280, height: 720, alt: '' }), el('span', { className: 'go', innerHTML: PLAY })); screen.replaceChildren(b);
+      b.append(el('img', { loading: 'lazy', decoding: 'async', src: `assets/yt/${v.id}.webp`, width: 1280, height: 720, alt: '' }), el('span', { className: 'go', innerHTML: PLAY })); screen.replaceChildren(b);
     }
     inner.replaceChildren(el('h3', { textContent: v.t }), el('p', { className: 'by', textContent: v.by }), el('p', { className: 'en', lang: 'en', textContent: v.en }),
       el('p', { className: 'when', textContent: `${longDate(v.d)} · ${clock(v.s)}` }), el('a', { href: watch(v.id), rel: 'noopener', lang: 'en', textContent: 'Watch on YouTube' }));

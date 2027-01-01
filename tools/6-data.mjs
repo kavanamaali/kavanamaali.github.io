@@ -31,6 +31,9 @@ for (const [name, kinds] of Object.entries(groups)) {
   fs.writeFileSync(path.join(D, name + '.json'), JSON.stringify(rows)); console.log(name, rows.length, (fs.statSync(path.join(D, name + '.json')).size / 1024).toFixed(0) + 'KB');
 }
 fs.writeFileSync(path.join(D, 'config.json'), JSON.stringify({ storySplit: STORY_SPLIT, reelSplit: REEL_SPLIT }));
+// The home page needs only the newest posts and reels, and the totals.
+const list = n => JSON.parse(fs.readFileSync(path.join(D, n + '.json'), 'utf8')), P = list('posts'), R = list('reels');
+fs.writeFileSync(path.join(D, 'home.json'), JSON.stringify({ storySplit: STORY_SPLIT, reelSplit: REEL_SPLIT, counts: { posts: P.length, reels: R.length }, posts: P.slice(0, 15), reels: R.slice(0, 16) }));
 const miss = [...need].filter(f => !fs.existsSync(path.join(ROOT, f))); const by = {}; miss.forEach(f => { const k = f.split('/')[0] + ' ' + (f.includes('thumbs') ? 'thumb' : path.extname(f)); by[k] = (by[k] || 0) + 1; });
 console.log('captions', vtt, '| files needed', need.size, '| missing', miss.length, by);
 if (process.argv.includes('--list')) console.log(miss.slice(0, 40).join('\n'));

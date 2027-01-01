@@ -1,7 +1,24 @@
-import { $, chrome, load, tile, viewer, masonry, columns } from './common.js';
+import { $, chrome, loadHome, tile, viewer, masonry, columns } from './common.js';
 import { drawRides } from './rides.js';
 import { loadVideos, player, card } from './talks.js';
 chrome(); drawRides();
+
+// Latest posts and reels
+let shown = []; const view = viewer(() => shown);
+const home = loadHome(); // one small file with the newest posts and reels, and the totals
+const fill = async (name, box) => {
+  const h = await home, some = h[name], node = $(box), make = p => tile(p, x => { shown = some; view.open(x); });
+  if (name === 'posts') { const lay = () => { const add = masonry(node); some.forEach(p => add(p, make(p))); }; lay(); let c = columns(); addEventListener('resize', () => { if (columns() !== c) { c = columns(); lay(); } }); }
+  else node.append(...some.map(make));
+  document.querySelectorAll(`[data-count=${name}]`).forEach(n => n.textContent = h.counts[name].toLocaleString('en-IN'));
+};
+fill('posts', '#latest').catch(() => $('#notebook').classList.add('empty'));
+fill('reels', '#reelstrip').catch(() => $('#watch').classList.add('empty'));
+
+loadVideos().then(all => {
+  const p = player($('#stage')), open = v => { p.show(v, true); $('#stage').scrollIntoView({ block: 'center' }); };
+  $('#talklist').append(...all.slice(0, 5).map(v => card(v, open))); p.show(all[0]); $('[data-count=videos]').textContent = all.length;
+}).catch(() => $('#talks').classList.add('empty'));
 
 // The road
 const chapters = [...document.querySelectorAll('.chapter')], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -20,19 +37,3 @@ try {
   const world = createWorld($('#world'), chapters.map(c => ({ sky: c.dataset.sky, ink: c.dataset.ink, sun: c.dataset.sun, title: c.querySelector('.stone h2')?.textContent.trim(), year: c.querySelector('.year')?.textContent })), { still });
   world.jump(where()); addEventListener('scroll', () => world.go(where()), { passive: true });
 } catch (e) { console.warn('3D road unavailable, using flat colours', e); document.body.classList.add('no-world'); }
-
-// Latest posts and reels
-let shown = []; const view = viewer(() => shown);
-const fill = async (name, box, pick) => {
-  const all = await load(name), some = pick(all), node = $(box), make = p => tile(p, x => { shown = some; view.open(x); });
-  if (name === 'posts') { const lay = () => { const add = masonry(node); some.forEach(p => add(p, make(p))); }; lay(); let c = columns(); addEventListener('resize', () => { if (columns() !== c) { c = columns(); lay(); } }); }
-  else node.append(...some.map(make));
-  document.querySelectorAll(`[data-count=${name}]`).forEach(n => n.textContent = all.length.toLocaleString('en-IN'));
-};
-fill('posts', '#latest', a => a.slice(0, 15)).catch(() => $('#notebook').classList.add('empty'));
-fill('reels', '#reelstrip', a => a.slice(0, 16)).catch(() => $('#watch').classList.add('empty'));
-
-loadVideos().then(all => {
-  const p = player($('#stage')), open = v => { p.show(v, true); $('#stage').scrollIntoView({ block: 'center' }); };
-  $('#talklist').append(...all.slice(0, 5).map(v => card(v, open))); p.show(all[0]); $('[data-count=videos]').textContent = all.length;
-}).catch(() => $('#talks').classList.add('empty'));

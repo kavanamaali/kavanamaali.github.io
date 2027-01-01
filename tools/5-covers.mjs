@@ -17,9 +17,13 @@ const out = path.join(ROOT, 'assets/img/books'); fs.mkdirSync(out, { recursive: 
 for (const [name, id, q] of B) {
   const tmp = path.join(CACHE, name + '.png');
   await run(FFMPEG, ['-v', 'error', '-y', '-i', file[id], '-vf', `perspective=${q.join(':')}:interpolation=cubic:sense=source,scale=640:976`, '-frames:v', '1', tmp]);
+  const sharpened = await sharp(tmp).sharpen({ sigma: 0.6 }).png().toBuffer();
   await sharp(tmp).sharpen({ sigma: 0.6 }).webp({ quality: 86 }).toFile(path.join(out, name + '.webp')); fs.unlinkSync(tmp);
+  // Smaller copies for screens that cannot show all 640 pixels
+  for (const w of [400, 520]) await sharp(sharpened).resize({ width: w }).webp({ quality: 86 }).toFile(path.join(out, `${name}-${w}.webp`));
 }
 const P = path.join(ROOT, 'assets/img');
-for (const [name, id, w] of [['ride-rest', '17994934347003350', 1440], ['about', '18086643698430201', 1100]])
+// The portrait (about.webp) was chosen by hand and is not made here.
+for (const [name, id, w] of [['ride-rest', '17994934347003350', 1440]])
   await sharp(file[id]).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(P, name + '.webp'));
 console.log('covers and photos written');

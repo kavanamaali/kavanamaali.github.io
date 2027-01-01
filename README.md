@@ -22,7 +22,7 @@ Then open <http://localhost:8080>. Opening the HTML files directly will not work
 | `videos.html` | My long YouTube videos, embedded |
 | `journal.html`, `reels.html`, `stories.html` | The searchable archives |
 | `assets/` | Styles, scripts, fonts, book covers. `js/world.js` is the 3D road and its milestones, `js/bike.js` is Agastya |
-| `data/` | Captions and media lists that the archive pages read |
+| `data/` | Captions and media lists that the archive pages read. `home.json` is a small copy of the newest posts and reels for the home page |
 | `media/photos`, `media/videos`, `media/thumbs` | Post and reel media, by year |
 | `media/captions` | Subtitles for videos that had them |
 | `reels-1/` | Reels from 2025 on |
@@ -48,6 +48,13 @@ bash tools/publish.sh site --push      # send to GitHub
 ```
 
 Do the same with `reels-1`, `stories-1` and `stories-2` in place of `site`. Then switch on Pages for each under **Settings → Pages → Deploy from a branch → main**.
+
+## Keeping it fast
+
+- The home page reads `data/home.json` (about 20 KB) in place of the full lists. `tools/6-data.mjs` writes it.
+- Each book cover has 400 and 520 pixel copies next to the 640 pixel one, and the browser picks the smallest that is still sharp on that screen. `tools/5-covers.mjs` writes them.
+- The two Anek fonts are trimmed to the weights (400 to 800) and widths (85% to 100%) the site uses. Every letter is still in them. If you use a lighter weight or another width, put the full fonts from Google Fonts back and change the two `@font-face` lines in `assets/css/site.css`.
+- Each page names the scripts, fonts and data it needs in its `<head>` (`preload` and `modulepreload`), so they download together. If you add or rename a script, update those lines.
 
 ## Adding a new YouTube video
 
