@@ -72,15 +72,16 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
 .cover .amazon{margin-top:1.5rem}
 .cover img{width:100%;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.18),0 1.6rem 2.6rem -.9rem rgb(0 0 0/.55);transition:transform .3s}
 .cover:hover img{transform:translateY(-4px)}
-.stone{width:min(21.5rem,100%);background:var(--lime);color:var(--ink);text-align:center;border-radius:50% 50% .4rem .4rem/8.5rem 8.5rem .4rem .4rem;overflow:hidden;box-shadow:0 2.4rem 3rem -1.6rem rgb(0 0 0/.6)}
-.stone header{background:var(--yellow);padding:1.3rem 1.2rem .5rem}
-.stone .km{display:block;font:800 3.5rem/1 var(--sign-font)}
-.stone h2{font-size:clamp(1.6rem,2.3vw,1.95rem);line-height:1.35}
-.stone>*:not(header){margin-inline:1.3rem}
-.facts{padding-top:.9rem;font:600 1rem/1.45 var(--sign-font)}
-.stone blockquote{margin-top:.65rem;font-size:1.12rem;line-height:1.7}
-.stone .gloss{margin-top:.45rem}
-.more{display:inline-block;margin-block:.75rem 1.1rem;padding:.35rem 0;font:600 1rem/1.3 var(--sign-font);text-underline-offset:.3em;text-decoration-thickness:2px}
+.stone{width:min(17.5rem,100%);background:var(--lime);color:var(--ink);text-align:center;border-radius:50% 50% .4rem .4rem/7rem 7rem .4rem .4rem;overflow:hidden;box-shadow:0 2.4rem 3rem -1.6rem rgb(0 0 0/.6)}
+.stone header{background:var(--yellow);padding:1rem 1rem .45rem}
+.stone .km{display:block;font:800 2.6rem/1 var(--sign-font)}
+.stone h2{font-size:1.5rem;line-height:1.3}
+.year{display:block;font:800 1.3rem/1.2 var(--sign-font)}
+.stone>*:not(header){margin-inline:1rem}
+.facts{padding-top:.7rem;font:600 .95rem/1.4 var(--sign-font)}
+.stone blockquote{margin-top:.5rem;font-size:1.02rem;line-height:1.65}
+.stone .gloss{margin-top:.35rem;font-size:.93rem;line-height:1.5}
+.more{display:inline-block;margin-block:.5rem .8rem;padding:.35rem 0;font:600 1rem/1.3 var(--sign-font);text-underline-offset:.3em;text-decoration-thickness:2px}
 
 /* Rides */
 .rides{position:relative;background:var(--asphalt);color:var(--lime);padding:clamp(4rem,9vw,8rem) var(--pad) 0}
@@ -247,10 +248,9 @@ h2{font-size:clamp(2.6rem,7.5vw,5.75rem);line-height:1.25}
   .book .cover,.book .stone{grid-column:1;grid-row:auto}
   .cover{width:min(46vw,27svh);margin-bottom:1.1rem}
   .cover .amazon{margin-top:1rem}
-  .stone{width:min(19.5rem,100%);border-radius:50% 50% .4rem .4rem/6rem 6rem .4rem .4rem}
-  .stone header{padding:.9rem 1rem .3rem}
-  .stone .km{font-size:2.6rem}.stone h2{font-size:1.6rem}
-  .stone>*:not(header){margin-inline:1.1rem}
+  .stone{width:min(17rem,100%);border-radius:50% 50% .4rem .4rem/5.5rem 5.5rem .4rem .4rem}
+  .stone header{padding:.7rem 1rem .3rem}
+  .stone .km{font-size:2.2rem}.stone h2{font-size:1.4rem}.year{font-size:1.2rem}
   .rides-head,.ride,.about{grid-template-columns:minmax(0,1fr)}
   .rides-head p{padding:0}
   .ride-tabs{gap:.35rem}.ride-tabs button{flex:1 1 0;padding:1.3rem .3rem .55rem}

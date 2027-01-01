@@ -33,16 +33,17 @@ function textTexture(small) {
   return { t, aspect: c.width / h };
 }
 
-// A milestone face: the book's number in the yellow cap, its title below.
-function stoneTexture(number, title) {
+// A milestone face: the book's number in the yellow cap, its title and year below.
+function stoneTexture(number, title, year) {
   const W = 512, H = 832, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), font = px => { g.font = `800 ${px}px "Anek Telugu", sans-serif`; };
   g.fillStyle = '#FBFBF7'; g.fillRect(0, 0, W, H); g.fillStyle = '#FFB915'; g.fillRect(0, 0, W, 350);
   g.fillStyle = '#1D1C19'; g.textAlign = 'center';
   font(54); if (number !== '…') g.fillText('పుస్తకం', W / 2, 118); font(230); g.fillText(number, W / 2, 318);
+  const room = year ? 325 : 430; if (year) { font(124); g.fillText(year, W / 2, 788); }
   let px = 104, lines; // the largest size at which every line fits
-  for (; px > 40; px -= 4) { font(px); lines = title.split(/\s+/).reduce((a, w) => { const t = a.length ? a.at(-1) + ' ' + w : w; if (a.length && g.measureText(t).width <= W - 56) a[a.length - 1] = t; else a.push(w); return a; }, []); if (lines.length * px * 1.28 <= 380 && lines.every(l => g.measureText(l).width <= W - 56)) break; }
-  lines.forEach((l, i) => g.fillText(l, W / 2, 350 + (430 - lines.length * px * 1.28) / 2 + px * (1.02 + i * 1.28)));
+  for (; px > 40; px -= 4) { font(px); lines = title.split(/\s+/).reduce((a, w) => { const t = a.length ? a.at(-1) + ' ' + w : w; if (a.length && g.measureText(t).width <= W - 56) a[a.length - 1] = t; else a.push(w); return a; }, []); if (lines.length * px * 1.28 <= (year ? 300 : 380) && lines.every(l => g.measureText(l).width <= W - 56)) break; }
+  lines.forEach((l, i) => g.fillText(l, W / 2, 350 + (room - lines.length * px * 1.28) / 2 + px * (1.02 + i * 1.28)));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t;
 }
 
@@ -131,8 +132,8 @@ export function createWorld(canvas, chapters, { still }) {
       void main(){ vec2 uv = vec2(vP.x+0.5, clamp(vP.y/1.62,0.01,0.99)); vec3 c = vN.z>0.6 ? texture2D(uFace, uv).rgb : (vP.y>0.96 ? vec3(0.86,0.6,0.04) : vec3(0.74,0.74,0.71));
       c *= mix(0.78,1.0,smoothstep(0.0,0.35,vP.y)); gl_FragColor = vec4(mix(c,uSky,smoothstep(30.0,110.0,vD)),1.0); }` });
   // One milestone per book, at the spot where its chapter begins, then one last stone with his closing line.
-  const books = chapters.filter(c => c.title).map((c, i) => [String(i + 1), c.title]); books.push(['…', 'ఇది ఆరంభం మాత్రమే']);
-  const stones = books.map(([n, title], i) => { const m = new THREE.Mesh(sg, face(stoneTexture(n, title))); m.scale.setScalar(1.85); m.userData = { w: (i + 1) * STEP + 2, side: i % 2 ? -1 : 1 }; scene.add(m); return m; });
+  const books = chapters.filter(c => c.title).map((c, i) => [String(i + 1), c.title, c.year]); books.push(['…', 'ఇది ఆరంభం మాత్రమే']);
+  const stones = books.map(([n, title, year], i) => { const m = new THREE.Mesh(sg, face(stoneTexture(n, title, year))); m.scale.setScalar(1.4); m.userData = { w: (i + 1) * STEP + 2, side: i % 2 ? -1 : 1 }; scene.add(m); return m; });
 
   const bike = createBike(U, renderer); bike.group.rotation.order = 'YXZ'; scene.add(bike.group); let spin = 0, lastW = 0;
 
@@ -153,7 +154,7 @@ export function createWorld(canvas, chapters, { still }) {
     const cx = road(z); cam.position.set(cx + mx * 0.5, 2.5 - my * 0.25, 0); cam.lookAt(road(z + 26) * 0.55 + cx * 0.45, portrait ? 3.6 : 4.2, -26);
     sun.position.set(road(z + 60) * 0.5 + cx * 0.5 + (portrait ? 6 : 3), portrait ? 34 : 17, -160);
     const stand = (m, w, off, side, turn) => { const d = w - z; m.visible = d > 0.5 && d < 170; m.position.set(road(w) + side * off, 0, -d); m.rotation.y = -side * turn; };
-    stones.forEach(m => stand(m, m.userData.w, 3.5, m.userData.side, 0.16));
+    stones.forEach(m => stand(m, m.userData.w, 3.25, m.userData.side, 0.16));
     // Agastya rides ahead on the centre line. He passes the camera on arrival, then keeps his distance.
     const near = THREE.MathUtils.smoothstep(p, 0.15, 0.8), stay = portrait ? THREE.MathUtils.lerp(19, 13, near) : 9.5, come = still ? 1 : 1 - Math.pow(1 - Math.min(1, Math.max(0, (now - t0 - 700) / 3600)), 3);
     const ahead = THREE.MathUtils.lerp(-3, stay, come), w = z + ahead, size = portrait ? 1.75 : 1.22; spin += w - lastW; lastW = w;

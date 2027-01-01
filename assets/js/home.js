@@ -15,7 +15,9 @@ const where = () => { // 0 at the hero, 1 at the first book, and so on, by which
 try {
   await Promise.race([Promise.all([document.fonts.load('40px "Tiro Telugu"', 'క'), document.fonts.load('800 40px "Anek Telugu"', 'కA')]), new Promise(r => setTimeout(r, 2500))]);
   const { createWorld } = await import('./world.js');
-  const world = createWorld($('#world'), chapters.map(c => ({ sky: c.dataset.sky, ink: c.dataset.ink, sun: c.dataset.sun, title: c.querySelector('.stone h2')?.textContent.trim() })), { still });
+  // Once the page is up, fetch every cover, so none is missing when someone scrolls fast.
+  const ahead = () => document.querySelectorAll('.cover img').forEach(i => { i.loading = 'eager'; }); if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead, { once: true });
+  const world = createWorld($('#world'), chapters.map(c => ({ sky: c.dataset.sky, ink: c.dataset.ink, sun: c.dataset.sun, title: c.querySelector('.stone h2')?.textContent.trim(), year: c.querySelector('.year')?.textContent })), { still });
   world.jump(where()); addEventListener('scroll', () => world.go(where()), { passive: true });
 } catch (e) { console.warn('3D road unavailable, using flat colours', e); document.body.classList.add('no-world'); }
 
