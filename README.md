@@ -22,7 +22,7 @@ Then open <http://localhost:8080>. Opening the HTML files directly will not work
 | `videos.html` | My long YouTube videos, embedded |
 | `journal.html`, `reels.html`, `stories.html` | The searchable archives |
 | `assets/` | Styles, scripts, fonts, book covers. `js/world.js` is the 3D road and its milestones, `js/bike.js` is Agastya |
-| `data/` | Captions and media lists that the archive pages read. `home.json` is a small copy of the newest posts and reels for the home page |
+| `data/` | Captions and media lists that the archive pages read. `home.json` is a small copy of the newest posts and reels for the home page. `books.json` is what opens when a cover is tapped |
 | `media/photos`, `media/videos`, `media/thumbs` | Post and reel media, by year |
 | `media/captions` | Subtitles for videos that had them |
 | `reels-1/` | Reels from 2025 on |
@@ -60,6 +60,12 @@ Do the same with `reels-1`, `stories-1` and `stories-2` in place of `site`. Then
 
 Run `node tools/7-youtube.mjs`. It reads my channel, saves the new thumbnail and updates `data/videos.json`. To give the video a Telugu title, add a line to `tools/youtube-titles.json` and run it again.
 
+## What opens when a cover is tapped
+
+Tapping a cover turns it over into an open book: first a page or a taste of the book, then what readers said, then the Amazon button. Everything in it is one of my own posts, reels or stories. The lists are at the top of `tools/8-books.mjs`, one line per book: `p:`, `r:` or `s:` (post, reel, story) followed by the id of its first picture, which is the number after `#p=` in the address bar when that post is open on the site. Change a list, then run `node tools/8-books.mjs` to write `data/books.json`.
+
+When Kalahaprastham is out, give book 9 its cover and Amazon button in `index.html` like the other eight, and add its readers' responses to the list.
+
 ## Rebuilding from a newer export
 
 Unzip the Instagram export (HTML format) into this folder. You need Node 20 or later and ffmpeg. Set `FFMPEG_DIR` if ffmpeg is not on your PATH.
@@ -73,6 +79,7 @@ node tools/3-images.mjs all main && node tools/3-images.mjs all story
 node tools/4-videos.mjs main && node tools/4-videos.mjs story
 node tools/5-covers.mjs
 node tools/6-data.mjs
+node tools/8-books.mjs
 ```
 
 Every step skips work that is already done. The last one reports any file the site needs but cannot find.

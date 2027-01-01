@@ -15,6 +15,12 @@ const fill = async (name, box) => {
 fill('posts', '#latest').catch(() => $('#notebook').classList.add('empty'));
 fill('reels', '#reelstrip').catch(() => $('#watch').classList.add('empty'));
 
+// A cover, or the button on its milestone card, opens the book: a page or a taste of it, and what readers said.
+const book = async (n, animate) => { try { const { openBook } = await import('./books.js'); await openBook(n, { view, show: a => { shown = a; }, animate }); } catch (e) { console.error(e); } };
+document.addEventListener('click', e => { const b = e.target.closest('[data-book]'); if (b) book(b.dataset.book, true); });
+const linked = () => { if (location.hash.startsWith('#book=') && !document.querySelector('.bk[open]')) book(location.hash.slice(6), false); };
+linked(); addEventListener('hashchange', linked); // a link to a book, or Forward after closing one
+
 loadVideos().then(all => {
   const p = player($('#stage')), open = v => { p.show(v, true); $('#stage').scrollIntoView({ block: 'center' }); };
   $('#talklist').append(...all.slice(0, 5).map(v => card(v, open))); p.show(all[0]); $('[data-count=videos]').textContent = all.length;
