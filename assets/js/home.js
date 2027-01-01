@@ -1,0 +1,30 @@
+import { $, chrome, load, tile, viewer, masonry, columns } from './common.js';
+import { drawRides } from './rides.js';
+chrome(); drawRides();
+
+// The road
+const chapters = [...document.querySelectorAll('.chapter')], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+chapters.forEach(c => { c.style.setProperty('--sky', c.dataset.sky); c.style.setProperty('--on', c.dataset.ink); });
+const where = () => { // 0 at the hero, 1 at the first book, and so on, by which section sits mid-screen
+  const mid = innerHeight / 2, c = chapters.map(x => { const r = x.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
+  if (c[0] >= mid) return 0;
+  for (let i = 1; i < c.length; i++) if (c[i] >= mid) return i - 1 + (mid - c[i - 1]) / (c[i] - c[i - 1]);
+  return c.length - 1;
+};
+try {
+  await Promise.race([Promise.all([document.fonts.load('40px "Tiro Telugu"', 'క'), document.fonts.load('800 40px "Anek Telugu"', 'క')]), new Promise(r => setTimeout(r, 2500))]);
+  const { createWorld } = await import('./world.js');
+  const world = createWorld($('#world'), chapters.map(c => ({ sky: c.dataset.sky, ink: c.dataset.ink, sun: c.dataset.sun })), { still });
+  world.jump(where()); addEventListener('scroll', () => world.go(where()), { passive: true });
+} catch (e) { console.warn('3D road unavailable, using flat colours', e); document.body.classList.add('no-world'); }
+
+// Latest posts and reels
+let shown = []; const view = viewer(() => shown);
+const fill = async (name, box, pick) => {
+  const all = await load(name), some = pick(all), node = $(box), make = p => tile(p, x => { shown = some; view.open(x); });
+  if (name === 'posts') { const lay = () => { const add = masonry(node); some.forEach(p => add(p, make(p))); }; lay(); let c = columns(); addEventListener('resize', () => { if (columns() !== c) { c = columns(); lay(); } }); }
+  else node.append(...some.map(make));
+  document.querySelectorAll(`[data-count=${name}]`).forEach(n => n.textContent = all.length.toLocaleString('en-IN'));
+};
+fill('posts', '#latest', a => a.slice(0, 15)).catch(() => $('#notebook').classList.add('empty'));
+fill('reels', '#reelstrip', a => a.slice(0, 16)).catch(() => $('#watch').classList.add('empty'));

@@ -1,0 +1,101 @@
+// Shared by every page: navigation, footer, media paths, tiles and the full-screen viewer.
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const PAGES = [['index.html#books', 'పుస్తకాలు', 'Books'], ['index.html#rides', 'ప్రయాణాలు', 'Rides'], ['journal.html', 'రాతలు', 'Posts'], ['reels.html', 'మాటలు', 'Reels'], ['stories.html', 'క్షణాలు', 'Stories'], ['index.html#about', 'నేను', 'About']];
+const here = location.pathname.split('/').pop() || 'index.html';
+
+export function chrome() {
+  const links = PAGES.map(([h, te, en]) => `<a href="${h}" ${h === here ? 'aria-current="page"' : ''}>${te}<small lang="en">${en}</small></a>`).join('');
+  $('[data-nav]').outerHTML = `<header class="nav"><a class="brand" href="index.html" aria-label="Kavanamaali, home"><span>కవనమాలి</span></a>
+    <nav class="nav-links" lang="en" aria-label="Main">${PAGES.map(([h, , en]) => `<a href="${h}" ${h === here ? 'aria-current="page"' : ''}>${en}</a>`).join('')}</nav>
+    <button class="nav-open" lang="en" aria-haspopup="dialog">Menu</button></header>
+    <dialog class="menu" aria-label="Menu"><button lang="en">Close</button><nav>${links}</nav></dialog>`;
+  const menu = $('.menu'); $('.nav-open').onclick = () => menu.showModal();
+  menu.onclick = e => { if (e.target.closest('button,a')) menu.close(); };
+  $('[data-foot]').outerHTML = `<footer class="foot"><p class="begin">ఇది ఆరంభం మాత్రమే</p><p class="sig">ఇట్లు<br>మీ కవనమాలి</p>
+    <nav lang="en" aria-label="Footer">${PAGES.map(([h, , en]) => `<a href="${h}">${en}</a>`).join('')}<a href="https://www.instagram.com/kavanamaali/" rel="me noopener">Instagram</a></nav></footer>`;
+  let was = scrollY; const bar = $('.nav');
+  const mark = () => { const y = scrollY; document.body.classList.toggle('scrolled', y > innerHeight * 0.6); if (Math.abs(y - was) > 8) { bar.classList.toggle('away', y > was && y > 120); was = y; } }; mark();
+  bar.addEventListener('focusin', () => bar.classList.remove('away')); addEventListener('scroll', mark, { passive: true });
+}
+
+// Media paths mirror tools/paths.mjs. An entry is [id, isVideo, width, height, seconds?, hasCaptions?].
+let split = '2025-01-01';
+const kindOf = { posts: 'post', reels: 'reel', stories: 'story' };
+export async function load(name) {
+  const [rows, cfg] = await Promise.all([fetch(`data/${name}.json`), fetch('data/config.json')].map(p => p.then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+  split = cfg.storySplit; rows.forEach(r => { r.kind = kindOf[name]; r.id = r.m[0][0]; }); return rows;
+}
+const dir = p => p.kind === 'story' ? `${p.d < split ? 'stories-1' : 'stories-2'}/${p.d.slice(0, 7)}/` : 'media/';
+export const full = (p, m) => p.kind === 'story' ? `${dir(p)}${m[0]}.${m[1] ? 'mp4' : 'avif'}` : `media/${m[1] ? 'videos' : 'photos'}/${p.d.slice(0, 4)}/${m[0]}.${m[1] ? 'mp4' : 'avif'}`;
+export const thumb = (p, m) => p.kind === 'story' ? `${dir(p)}thumbs/${m[0]}.webp` : `media/thumbs/${p.d.slice(0, 4)}/${m[0]}.webp`;
+
+const fmt = new Intl.DateTimeFormat('te-IN', { day: 'numeric', month: 'long', year: 'numeric' }), fmtM = new Intl.DateTimeFormat('te-IN', { month: 'long', year: 'numeric' });
+const day = d => new Date(d.slice(0, 10) + 'T12:00');
+export const month = d => fmtM.format(day(d));
+const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+
+export function tile(p, open) {
+  const m = p.m[0], a = el('a', { className: 'tile', href: '#p=' + p.id });
+  a.append(el('img', { loading: 'lazy', decoding: 'async', src: thumb(p, m), width: m[2], height: m[3], alt: (p.c || fmt.format(day(p.d))).slice(0, 110) }));
+  const tag = p.m.length > 1 ? `${p.m.length} పేజీలు` : m[1] && m[4] ? clock(m[4]) : ''; if (tag) a.append(el('span', { className: 'tag', textContent: tag }));
+  a.onclick = e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); open(p); };
+  return a;
+}
+
+// Columns that keep every picture whole: each new tile goes to the shortest column.
+export const columns = () => innerWidth < 560 ? 2 : innerWidth < 900 ? 3 : innerWidth < 1300 ? 4 : 5;
+export function masonry(box) {
+  const h = Array(columns()).fill(0), cols = el('div', { className: 'cols' }, ...h.map(() => el('div'))); box.replaceChildren(cols);
+  return (p, node) => { const i = h.indexOf(Math.min(...h)); cols.children[i].append(node); h[i] += p.m[0][3] / p.m[0][2] + .05; };
+}
+
+// Full-screen viewer. list is a function so it always follows the current filter.
+export function viewer(list) {
+  const arrow = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  $('[data-viewer]').outerHTML = `<dialog class="viewer" aria-label="Viewer"><div class="v-media"><div class="v-track" tabindex="-1"></div><span class="v-count"></span>
+    <button class="v-arrow l" aria-label="Previous">${arrow('M15 5l-7 7 7 7')}</button><button class="v-arrow r" aria-label="Next">${arrow('M9 5l7 7-7 7')}</button></div>
+    <div class="v-side"><div class="v-bar" lang="en"><button class="pv">Newer</button><button class="nx">Older</button><button class="x">Close</button></div><div class="v-text"><time></time><div class="v-cap"></div></div></div></dialog>`;
+  const v = $('.viewer'), track = $('.v-track', v), count = $('.v-count', v), L = $('.v-arrow.l', v), R = $('.v-arrow.r', v), pv = $('.pv', v), nx = $('.nx', v), cap = $('.v-cap', v);
+  let cur = null, at = 0, pushed = false;
+  const nav = d => { const a = list(), i = a.indexOf(cur); return i < 0 ? null : a[i + d]; };
+  const playing = () => track.children[at]?.querySelector('video');
+  const sync = () => {
+    const n = cur.m.length; count.textContent = n > 1 ? `${at + 1} / ${n}` : ''; count.hidden = n < 2;
+    const story = cur.kind === 'story'; L.hidden = at === 0 && !(story && nav(-1)); R.hidden = at === n - 1 && !(story && nav(1));
+    track.querySelectorAll('video').forEach(x => x !== playing() && x.pause()); playing()?.play().catch(() => {});
+  };
+  const slide = (p, m, i) => {
+    const s = el('div', { className: 'v-slide' });
+    const fail = () => s.replaceChildren(el('p', { lang: 'en', textContent: 'This one could not be loaded. Check your connection and try again.' }));
+    if (m[1]) {
+      const x = el('video', { controls: true, playsInline: true, preload: i ? 'none' : 'metadata', poster: thumb(p, m), src: full(p, m) });
+      if (m[5]) x.append(el('track', { kind: 'captions', label: 'Auto captions', src: `media/captions/${m[0]}.vtt` }));
+      x.onerror = fail; if (p.kind === 'story') x.onended = () => step(1); s.append(x);
+    } else s.append(el('img', { src: full(p, m), loading: i ? 'lazy' : 'eager', decoding: 'async', alt: (p.c || '').slice(0, 140), onerror: fail }));
+    return s;
+  };
+  const show = p => {
+    cur = p; at = 0; track.replaceChildren(...p.m.map((m, i) => slide(p, m, i))); track.scrollLeft = 0; v.scrollTop = 0; $('.v-text', v).scrollTop = 0;
+    $('time', v).textContent = fmt.format(day(p.d)); $('time', v).dateTime = p.d; cap.replaceChildren();
+    // Build links from text nodes so captions can never inject markup.
+    for (const t of (p.c || '').split(/(https?:\/\/[^\s<>]+|@[A-Za-z0-9_.]*[A-Za-z0-9_]|#[\p{L}\p{M}\p{N}_]+)/u)) {
+      if (/^https?:/.test(t)) cap.append(el('a', { href: t, rel: 'noopener', textContent: t }));
+      else if (/^@\w/.test(t)) cap.append(el('a', { href: 'https://www.instagram.com/' + t.slice(1) + '/', rel: 'noopener', textContent: t }));
+      else if (/^#./.test(t) && p.kind === 'post') cap.append(el('a', { href: 'journal.html?q=' + encodeURIComponent(t), textContent: t })); else cap.append(t);
+    }
+    pv.disabled = !nav(-1); nx.disabled = !nav(1); sync();
+  };
+  const go = p => { if (p) { history.replaceState(history.state, '', '#p=' + p.id); show(p); } };
+  const step = d => { if (track.children[at + d]) track.scrollTo({ left: (at + d) * track.clientWidth, behavior: 'smooth' }); else if (cur.kind === 'story') go(nav(d)); };
+  const shut = () => { if (v.open) v.close(); track.replaceChildren(); cur = null; document.documentElement.style.overflow = ''; };
+  const open = p => { if (!v.open) { history.pushState({ v: 1 }, '', '#p=' + p.id); pushed = true; v.showModal(); document.documentElement.style.overflow = 'hidden'; } show(p); };
+  const close = () => { if (pushed) { pushed = false; history.back(); } else history.replaceState(null, '', location.pathname + location.search); shut(); };
+  track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (cur && i !== at && track.children[i]) { at = i; sync(); } }, { passive: true });
+  L.onclick = () => step(-1); R.onclick = () => step(1); pv.onclick = () => go(nav(-1)); nx.onclick = () => go(nav(1)); $('.x', v).onclick = close;
+  v.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  v.addEventListener('keydown', e => { if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else return; e.preventDefault(); });
+  addEventListener('popstate', () => { pushed = false; const id = location.hash.slice(3), p = id && list().find(x => x.id === id); if (p) { if (!v.open) v.showModal(); show(p); } else shut(); });
+  return { open, fromHash(all) { const id = location.hash.startsWith('#p=') && location.hash.slice(3), p = id && all.find(x => x.id === id); if (p) { v.showModal(); document.documentElement.style.overflow = 'hidden'; show(p); } } };
+}
+export { $, el };
