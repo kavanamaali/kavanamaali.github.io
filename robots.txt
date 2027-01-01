@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kavanamaali.github.io/sitemap.xml
