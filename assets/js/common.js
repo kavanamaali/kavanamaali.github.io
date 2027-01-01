@@ -19,8 +19,8 @@ export function chrome() {
   bar.addEventListener('focusin', () => bar.classList.remove('away')); addEventListener('scroll', mark, { passive: true });
 }
 
-// Media paths mirror tools/paths.mjs. An entry is [id, type, width, height, seconds?, hasCaptions?].
-// Type 0 is a photo, 1 a video, 2 a photo with its own sound file.
+// Media paths mirror tools/paths.mjs. An entry is [id, type, width, height, seconds?, hasCaptions?, partLengths?].
+// Type 0 is a photo, 1 a video, 2 a photo with its own sound file. A talk too long for one file comes in parts: id-1, id-2 and so on.
 let split = '2025-07-01', reelSplit = '2025-01-01';
 const kindOf = { posts: 'post', reels: 'reel', stories: 'story' };
 export async function load(name) {
@@ -75,9 +75,15 @@ export function viewer(list) {
     const s = el('div', { className: 'v-slide' });
     const fail = () => s.replaceChildren(el('p', { lang: 'en', textContent: 'This one could not be loaded. Check your connection and try again.' }));
     if (m[1] === 1) {
-      const x = el('video', { controls: true, playsInline: true, preload: i ? 'none' : 'metadata', poster: thumb(p, m), src: full(p, m) });
-      if (m[5]) x.append(el('track', { kind: 'captions', label: 'Auto captions', src: `media/captions/${m[0]}.vtt` }));
+      const lens = m[6], src = k => lens ? full(p, m).replace(/\.mp4$/, `-${k + 1}.mp4`) : full(p, m), vtt = k => `media/captions/${m[0]}${lens ? '-' + (k + 1) : ''}.vtt`;
+      const x = el('video', { controls: true, playsInline: true, preload: i ? 'none' : 'metadata', poster: thumb(p, m), src: src(0) }), cc = m[5] && el('track', { kind: 'captions', label: 'Auto captions', src: vtt(0) });
+      if (cc) x.append(cc);
       x.onerror = fail; if (p.kind === 'story') x.onended = () => step(1); s.append(x);
+      if (lens) { // one talk, several files: the next part starts by itself, and the buttons jump straight to a part
+        const part = k => { const rate = x.playbackRate; x.src = src(k); if (cc) cc.src = vtt(k); x.playbackRate = rate; bar.childNodes.forEach((b, j) => b.setAttribute('aria-current', j === k)); x.play().catch(() => {}); now = k; };
+        let now = 0, t = 0; const bar = el('div', { className: 'v-parts' }, ...lens.map((n, k) => { const b = el('button', { onclick: () => part(k) }, `భాగం ${k + 1} `, el('small', { textContent: clock(t) })); t += n; return b; }));
+        bar.firstChild.setAttribute('aria-current', true); x.onended = () => now + 1 < lens.length && part(now + 1); s.classList.add('with-parts'); s.append(bar);
+      }
     } else s.append(el('img', { src: full(p, m), loading: i ? 'lazy' : 'eager', decoding: 'async', alt: (p.c || '').slice(0, 140), onerror: fail }));
     if (m[1] === 2) { // the picture stays up even if its sound cannot play
       const x = el('audio', { controls: true, preload: i ? 'none' : 'metadata', src: sound(p, m) }); x.onerror = () => x.remove();
