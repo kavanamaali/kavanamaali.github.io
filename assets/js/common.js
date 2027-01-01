@@ -19,15 +19,20 @@ export function chrome() {
   bar.addEventListener('focusin', () => bar.classList.remove('away')); addEventListener('scroll', mark, { passive: true });
 }
 
-// Media paths mirror tools/paths.mjs. An entry is [id, isVideo, width, height, seconds?, hasCaptions?].
-let split = '2025-01-01';
+// Media paths mirror tools/paths.mjs. An entry is [id, type, width, height, seconds?, hasCaptions?].
+// Type 0 is a photo, 1 a video, 2 a photo with its own sound file.
+let split = '2025-07-01', reelSplit = '2025-01-01';
 const kindOf = { posts: 'post', reels: 'reel', stories: 'story' };
 export async function load(name) {
   const [rows, cfg] = await Promise.all([fetch(`data/${name}.json`), fetch('data/config.json')].map(p => p.then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
-  split = cfg.storySplit; rows.forEach(r => { r.kind = kindOf[name]; r.id = r.m[0][0]; }); return rows;
+  split = cfg.storySplit; reelSplit = cfg.reelSplit; rows.forEach(r => { r.kind = kindOf[name]; r.id = r.m[0][0]; }); return rows;
 }
-const dir = p => p.kind === 'story' ? `${p.d < split ? 'stories-1' : 'stories-2'}/${p.d.slice(0, 7)}/` : 'media/';
-export const full = (p, m) => p.kind === 'story' ? `${dir(p)}${m[0]}.${m[1] ? 'mp4' : 'avif'}` : `media/${m[1] ? 'videos' : 'photos'}/${p.d.slice(0, 4)}/${m[0]}.${m[1] ? 'mp4' : 'avif'}`;
+const dir = p => `${p.d < split ? 'stories-1' : 'stories-2'}/${p.d.slice(0, 7)}/`;
+export const full = (p, m) => {
+  const video = m[1] === 1, y = p.d.slice(0, 4);
+  return (p.kind === 'story' ? dir(p) : p.kind === 'reel' && p.d >= reelSplit ? `reels-1/${y}/` : `media/${video ? 'videos' : 'photos'}/${y}/`) + m[0] + (video ? '.mp4' : '.avif');
+};
+const sound = (p, m) => full(p, m).replace(/avif$/, 'm4a');
 export const thumb = (p, m) => p.kind === 'story' ? `${dir(p)}thumbs/${m[0]}.webp` : `media/thumbs/${p.d.slice(0, 4)}/${m[0]}.webp`;
 
 const fmt = new Intl.DateTimeFormat('te-IN', { day: 'numeric', month: 'long', year: 'numeric' }), fmtM = new Intl.DateTimeFormat('te-IN', { month: 'long', year: 'numeric' });
@@ -39,7 +44,7 @@ export const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3
 export function tile(p, open) {
   const m = p.m[0], a = el('a', { className: 'tile', href: '#p=' + p.id });
   a.append(el('img', { loading: 'lazy', decoding: 'async', src: thumb(p, m), width: m[2], height: m[3], alt: (p.c || fmt.format(day(p.d))).slice(0, 110) }));
-  const tag = p.m.length > 1 ? `${p.m.length} పేజీలు` : m[1] && m[4] ? clock(m[4]) : ''; if (tag) a.append(el('span', { className: 'tag', textContent: tag }));
+  const tag = p.m.length > 1 ? `${p.m.length} పేజీలు` : m[1] && m[4] ? (m[1] === 2 ? '♪ ' : '') + clock(m[4]) : ''; if (tag) a.append(el('span', { className: 'tag', textContent: tag }));
   a.onclick = e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); open(p); };
   return a;
 }
@@ -60,20 +65,24 @@ export function viewer(list) {
   const v = $('.viewer'), track = $('.v-track', v), count = $('.v-count', v), L = $('.v-arrow.l', v), R = $('.v-arrow.r', v), pv = $('.pv', v), nx = $('.nx', v), cap = $('.v-cap', v);
   let cur = null, at = 0, pushed = false;
   const nav = d => { const a = list(), i = a.indexOf(cur); return i < 0 ? null : a[i + d]; };
-  const playing = () => track.children[at]?.querySelector('video');
+  const playing = () => track.children[at]?.querySelector('video,audio');
   const sync = () => {
     const n = cur.m.length; count.textContent = n > 1 ? `${at + 1} / ${n}` : ''; count.hidden = n < 2;
     const story = cur.kind === 'story'; L.hidden = at === 0 && !(story && nav(-1)); R.hidden = at === n - 1 && !(story && nav(1));
-    track.querySelectorAll('video').forEach(x => x !== playing() && x.pause()); playing()?.play().catch(() => {});
+    track.querySelectorAll('video,audio').forEach(x => x !== playing() && x.pause()); playing()?.play().catch(() => {});
   };
   const slide = (p, m, i) => {
     const s = el('div', { className: 'v-slide' });
     const fail = () => s.replaceChildren(el('p', { lang: 'en', textContent: 'This one could not be loaded. Check your connection and try again.' }));
-    if (m[1]) {
+    if (m[1] === 1) {
       const x = el('video', { controls: true, playsInline: true, preload: i ? 'none' : 'metadata', poster: thumb(p, m), src: full(p, m) });
       if (m[5]) x.append(el('track', { kind: 'captions', label: 'Auto captions', src: `media/captions/${m[0]}.vtt` }));
       x.onerror = fail; if (p.kind === 'story') x.onended = () => step(1); s.append(x);
     } else s.append(el('img', { src: full(p, m), loading: i ? 'lazy' : 'eager', decoding: 'async', alt: (p.c || '').slice(0, 140), onerror: fail }));
+    if (m[1] === 2) { // the picture stays up even if its sound cannot play
+      const x = el('audio', { controls: true, preload: i ? 'none' : 'metadata', src: sound(p, m) }); x.onerror = () => x.remove();
+      if (p.kind === 'story') x.onended = () => step(1); s.classList.add('with-sound'); s.append(x);
+    }
     return s;
   };
   const show = p => {
@@ -95,7 +104,7 @@ export function viewer(list) {
   track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (cur && i !== at && track.children[i]) { at = i; sync(); } }, { passive: true });
   L.onclick = () => step(-1); R.onclick = () => step(1); pv.onclick = () => go(nav(-1)); nx.onclick = () => go(nav(1)); $('.x', v).onclick = close;
   v.addEventListener('cancel', e => { e.preventDefault(); close(); });
-  v.addEventListener('keydown', e => { if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else return; e.preventDefault(); });
+  v.addEventListener('keydown', e => { if (/VIDEO|AUDIO/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else return; e.preventDefault(); });
   addEventListener('popstate', () => { pushed = false; const id = location.hash.slice(3), p = id && list().find(x => x.id === id); if (p) { if (!v.open) v.showModal(); show(p); } else shut(); });
   return { open, fromHash(all) { const id = location.hash.startsWith('#p=') && location.hash.slice(3), p = id && all.find(x => x.id === id); if (p) { v.showModal(); document.documentElement.style.overflow = 'hidden'; show(p); } } };
 }
