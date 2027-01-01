@@ -1,4 +1,4 @@
-// Agastya: his grey and orange Honda Hornet, with the name where the number plate would be.
+// Agastya: his grey and orange Honda Hornet, with the name in Telugu where the number plate would be.
 // Modelled in code from his own photos. Units are metres; the front points to -z and y = 0 is the road.
 import * as THREE from '../vendor/three.module.min.js';
 
@@ -50,9 +50,12 @@ function panel(points, width, x, tip = 0) { // a side profile, [z, y] points, gi
 }
 
 function plateTexture() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 320; const g = c.getContext('2d'), rr = (x, r, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, x, 1024 - 2 * x, 320 - 2 * x, r); g.fill(); };
+  const c = document.createElement('canvas'); c.width = 920; c.height = 460; const g = c.getContext('2d'), rr = (x, r, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, x, 920 - 2 * x, 460 - 2 * x, r); g.fill(); };
   rr(0, 34, '#0C0D0F'); rr(12, 26, '#F7F7F2'); rr(24, 18, '#1A1B1E'); rr(31, 14, '#F7F7F2');
-  g.fillStyle = '#141518'; g.textAlign = 'center'; g.font = '800 232px "Anek Telugu", sans-serif'; const k = Math.min(1, 900 / g.measureText('AGASTYA').width); g.setTransform(k, 0, 0, 1, 512, 242); g.fillText('AGASTYA', 0, 0);
+  g.fillStyle = '#141518'; g.textAlign = 'center'; g.font = '800 300px "Anek Telugu", sans-serif';
+  // Centre the ink, not the line: the letters stacked under స hang well below it.
+  const name = 'అగస్త్య', m = g.measureText(name), up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent, left = m.actualBoundingBoxLeft, right = m.actualBoundingBoxRight, k = Math.min(800 / (left + right), 372 / (up + down));
+  g.setTransform(k, 0, 0, k, 460 + (left - right) / 2 * k, 230 + (up - down) / 2 * k); g.fillText(name, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function studio(renderer) { // what the paint and metal reflect: open sky, a low sun ahead, dark road below
@@ -135,8 +138,8 @@ export function createBike(U, renderer) {
   };
   const rear = wheel(0.14, true), front = wheel(0.1); rear.position.set(0, R, REAR); front.position.set(0, R, FRONT); lean.add(rear, front);
 
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.1375), finish(new THREE.MeshStandardMaterial({ map: plateTexture(), transparent: true, roughness: 0.45, metalness: 0, envMap, emissive: '#FFFFFF', emissiveIntensity: 0.32 })));
-  plate.material.emissiveMap = plate.material.map; plate.position.set(0, 0.545, 1.03); plate.rotation.x = -0.2; lean.add(plate);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.21), finish(new THREE.MeshStandardMaterial({ map: plateTexture(), transparent: true, roughness: 0.45, metalness: 0, envMap, emissive: '#FFFFFF', emissiveIntensity: 0.32 })));
+  plate.material.emissiveMap = plate.material.map; plate.position.set(0, 0.555, 1.03); plate.rotation.x = -0.2; lean.add(plate);
 
   // Tail lamp glow, headlamp light on the road, and a soft shadow: flat cards with a round falloff
   const card = (w, h, frag, add) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: U,

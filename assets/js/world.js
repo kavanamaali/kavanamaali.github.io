@@ -79,7 +79,7 @@ export function createWorld(canvas, chapters, { still }) {
         float amp = (2.5 + depth*0.17) * smoothstep(7.0, 34.0, depth);
         float valley = smoothstep(2.6, 20.0 + depth*0.12, abs(x-rx));
         float rise = smoothstep(0.0, 1.0, clamp(uRise*2.0 - depth/span, 0.0, 1.0));
-        float h = mix(0.45, pow(n, 1.35)*amp*2.0*valley, rise);
+        float h = mix(0.45*smoothstep(2.6, 4.0, abs(x-rx)), pow(n, 1.35)*amp*2.0*valley, rise);
         vTop = h; vY = mix(-0.4, h, position.y); vX = x + s; vDepth = depth; vId = id;
         gl_Position = projectionMatrix * viewMatrix * vec4(x, vY, -depth, 1.0);
       }`,
